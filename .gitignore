@@ -6,3 +6,5 @@ dist/
 /recordings/
 __pycache__/
 .venv/
+test-results/
+playwright-report/
