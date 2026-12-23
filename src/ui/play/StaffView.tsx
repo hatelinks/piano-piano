@@ -1,6 +1,6 @@
 import { memo, type Ref } from 'react';
 import type { NoteState } from '../../core/game/types';
-import { nameRu } from '../../core/pitch';
+import { nameBoth } from '../../core/pitch';
 import { rangeBeats, type BarRange, type ScoreNote, type Song } from '../../core/score/types';
 import { BASS, TREBLE } from './clefs';
 import { BAR_GAP, BASS_TOP, BEAT_W, HEAD_W, HEIGHT, nowX, placeNote, TREBLE_TOP } from './staffLayout';
@@ -86,7 +86,7 @@ export function Note({ note, state, now, names }: { note: ScoreNote; state: Note
   const left = note.hand === 'left';
   const side = stemUp ? 1 : -1;
   // Знак ставим над станом правой руки и под подписью левой, чтобы руки не путались.
-  const label = word || (names ? nameRu(note.midi) : '');
+  const label = word || (names ? nameBoth(note.midi) : '');
   return (
     <g className={`note ${cls} ${note.hand}`} transform={`translate(${note.beat * BEAT_W} 0)`} data-id={note.id} data-midi={note.midi} data-beat={note.beat} data-state={state ? (now ? 'now' : state.status) : 'app'}>
       {ledgers.map((l) => <line key={l} className="ledger" x1={-25} x2={25} y1={l} y2={l} />)}
@@ -96,7 +96,7 @@ export function Note({ note, state, now, names }: { note: ScoreNote; state: Note
       {note.beats === 0.5 && <path className="flag" d={`M${13 * side} ${y - 72 * side}q2 ${16 * side} 14 ${26 * side}t2 ${26 * side}`} />}
       {note.beats % 1 === 0.5 && note.beats > 1 && <circle className="dot" cx={27} cy={y - 5} r={4} />}
       {sign && !left && <text className="sign" y={36} textAnchor="middle">{sign}</text>}
-      <text className="name" y={left ? 338 : 212} textAnchor="middle">{left && sign ? `${label} ${sign}`.trim() : label}</text>
+      <text className={note.beats < 1 ? 'name short' : 'name'} y={left ? 338 : 212} textAnchor="middle">{left && sign ? `${label} ${sign}`.trim() : label}</text>
     </g>
   );
 }
