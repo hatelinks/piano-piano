@@ -212,3 +212,31 @@ describe('метроном и отсчёт', () => {
     expect(tape.clicks.map((c) => c.at)).toEqual([0, 0.5]);
   });
 });
+
+describe.each([50, 125, 150])('темп %i%% от обычного', (speed) => {
+  const beat = 0.5 / (speed / 100);
+  test('отсчёт, метроном и сопровождение идут ровно и вместе', () => {
+    playback.set({ parts: ['backing'], metronome: true });
+    clock.setSpeed(speed, 0);
+    clock.start(0, 4 * beat);
+    run(9 * beat, 0.02);
+    const counted = tape.clicks.filter((c) => c.countIn && c.at <= tape.now);
+    const ticks = tape.clicks.filter((c) => !c.countIn && c.at <= tape.now);
+    expect(counted.map((c) => c.accent)).toEqual([true, false, false, false]);
+    counted.forEach((c, i) => expect(c.at).toBeCloseTo(i * beat, 6));
+    ticks.slice(0, 5).forEach((c, i) => expect(c.at).toBeCloseTo((4 + i) * beat, 6));
+    expect(tape.heard.map((n) => n[0])).toEqual([36, 37, 38, 39, 40]);
+    tape.heard.forEach(([, at], i) => expect(at).toBeCloseTo((4 + i) * beat, 6));
+  });
+});
+
+test('ускорение на ходу: каждая нота звучит один раз и в новом темпе', () => {
+  playback.set({ parts: ['backing'] });
+  clock.start(0, 0);
+  run(0.75);
+  clock.setSpeed(150, 0.75);
+  run(3);
+  expect(tape.heard.map((n) => n[0])).toEqual([36, 37, 38, 39, 40]);
+  // От доли 1,5 до доли 2 полдоли по 1/3 с.
+  expect(tape.heard[2]![1]).toBeCloseTo(0.75 + 0.5 / 3);
+});

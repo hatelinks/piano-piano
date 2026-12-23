@@ -7,15 +7,15 @@ test('настройки песни переживают перезагрузк�
   await open(page, 'screen=pause&song=ode');
   await expect(page.getByText('Сейчас общие настройки')).toBeVisible();
   await page.getByRole('button', { name: 'Падающие ноты' }).click();
-  await page.getByRole('slider', { name: 'Скорость' }).fill('65');
+  await page.getByRole('slider', { name: 'Темп' }).fill('65');
   await page.getByRole('slider', { name: 'Громкость песни' }).fill('0');
   await page.reload();
   await pressed(page, 'Падающие ноты');
-  await expect(page.getByRole('slider', { name: 'Скорость' })).toHaveValue('65');
+  await expect(page.getByRole('slider', { name: 'Темп' })).toHaveValue('65');
 
   await open(page, 'screen=pause&song=other');
   await pressed(page, 'Нотный стан');
-  await expect(page.getByRole('slider', { name: 'Скорость' })).toHaveValue('80');
+  await expect(page.getByRole('slider', { name: 'Темп' })).toHaveValue('80');
   // Громкость общая.
   await expect(page.getByRole('slider', { name: 'Громкость песни' })).toHaveValue('0');
 });
@@ -75,7 +75,7 @@ test('итог: числа, трудные такты и повтор', async ({
   await expect(page.getByText('в тактах 4 и 7')).toBeVisible();
   await expect(page.getByText('Нужна была Ре (D), прозвучала Ми (E)')).toBeVisible();
   await page.screenshot({ path: 'test-results/result.png' });
-  await page.getByRole('button', { name: 'Повторить такт 7 на 60%' }).click();
+  await page.getByRole('button', { name: 'Повторить такт 7 в темпе 60' }).click();
   await expect(page.locator('output')).toHaveText('повтор 7-7 на 60');
 });
 
@@ -105,3 +105,25 @@ for (const [name, width, height] of [['ноутбук', 1280, 720], ['телеф
     }
   });
 }
+
+test('темп: по одному удару, быстрее обычного, в границах', async ({ page }) => {
+  await open(page, 'screen=pause');
+  const tempo = page.getByRole('slider', { name: 'Темп' });
+  await expect(page.getByText('80 ударов в минуту')).toBeVisible();
+  await page.getByRole('button', { name: 'Быстрее' }).click();
+  await expect(page.getByText('81 удар в минуту')).toBeVisible();
+  await page.getByRole('button', { name: 'Медленнее' }).click();
+  await expect(tempo).toHaveValue('80');
+  await tempo.fill('150');
+  await expect(page.getByRole('button', { name: 'Быстрее' })).toBeDisabled();
+  await page.reload();
+  await expect(tempo).toHaveValue('150');
+  // Темп не начинает проход заново.
+  await expect(page.getByRole('button', { name: 'Продолжить' })).toBeVisible();
+});
+
+test('темп, сохранённый раньше как скорость, остаётся', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('piano-piano/settings', '{"common":{"speed":70},"songs":{}}'));
+  await open(page, 'screen=pause');
+  await expect(page.getByText('70 ударов в минуту')).toBeVisible();
+});

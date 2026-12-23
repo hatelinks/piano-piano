@@ -2,7 +2,7 @@ import type { BarMistakes, Hands, Loop, Mode, PlaySettings } from './game/types'
 import type { Mistake } from './grading/stepJudge';
 import { nameBoth } from './pitch';
 import type { BarRange } from './score/types';
-import { MIN_SPEED } from './settings';
+import { bpmOf, MIN_SPEED } from './settings';
 
 export const MODE_TEXT: Record<Mode, string> = { wait: 'Жду тебя', tempo: 'В темпе' };
 const HANDS_TEXT: Record<Hands, string> = { right: 'правая рука', left: 'левая рука', both: 'обе руки' };
@@ -45,11 +45,14 @@ export function describeBar({ mistakes, missed }: BarMistakes): string {
 /** Трудный такт повторяем медленнее, чем играли. */
 export const repeatSpeed = (speed: number): number => Math.max(MIN_SPEED, speed - 20);
 
-/** «В темпе, правая рука, скорость 80%» */
-export function setupPhrase({ mode, hands, speed }: PlaySettings, loop: Loop): string {
+/** «80 ударов в минуту» */
+export const bpmText = (bpm: number): string => `${bpm} ${plural(bpm, 'удар', 'удара', 'ударов')} в минуту`;
+
+/** «В темпе, правая рука, 80 ударов в минуту» */
+export function setupPhrase({ mode, hands, speed }: PlaySettings, loop: Loop, songBpm: number): string {
   return [
     MODE_TEXT[mode], HANDS_TEXT[hands],
     ...(loop ? [rangeText(loop).toLowerCase()] : []),
-    ...(mode === 'tempo' ? [`скорость ${speed}%`] : []),
+    ...(mode === 'tempo' ? [bpmText(bpmOf(speed, songBpm))] : []),
   ].join(', ');
 }

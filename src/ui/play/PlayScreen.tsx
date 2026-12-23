@@ -3,6 +3,7 @@ import type { Feedback, NoteState, PlaySettings } from '../../core/game/types';
 import { explain } from '../../core/grading/stepJudge';
 import { nameBoth } from '../../core/pitch';
 import type { BarRange, Song } from '../../core/score/types';
+import { bpmOf } from '../../core/settings';
 import type { Input } from '../check/useInput';
 import { Keyboard, type KeyMark } from '../Keyboard';
 import { FallingView, fallingShift } from './FallingView';
@@ -70,7 +71,7 @@ export function PlayScreen({ song, settings, range, looped, keyboard, input, sou
         </div>
         <div className="song-progress"><div ref={game.progress} /></div>
         <span className="bar-count">Такт {game.bar} из {song.bars}{looped && ` · круг ${game.pass}`}</span>
-        <span className="speed">Скорость {settings.speed}%</span>
+        <span className="speed">Темп {bpmOf(settings.speed, song.bpm)}</span>
         <button className="ghost view" onClick={() => onView(falling ? 'staff' : 'falling')}>{falling ? 'Показать стан' : 'Показать падающие ноты'}</button>
       </header>
       <div className={`strip ${strip.kind}`} role="status">

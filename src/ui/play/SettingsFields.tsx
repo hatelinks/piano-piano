@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import type { Loop, PlaySettings, Volumes } from '../../core/game/types';
-import { MODE_TEXT, rangeText } from '../../core/resultText';
-import { MIN_SPEED, type OwnSettings } from '../../core/settings';
+import { bpmText, MODE_TEXT, rangeText } from '../../core/resultText';
+import { bpmOf, MAX_SPEED, MIN_SPEED, speedOf, type OwnSettings } from '../../core/settings';
 import './play-panels.css';
 
 interface Props {
@@ -9,6 +9,8 @@ interface Props {
   volumes: Volumes;
   loop: Loop;
   barCount: number;
+  /** Темп песни, ударов в минуту. */
+  bpm: number;
   /** С этого такта предлагаем фрагмент. */
   currentBar: number;
   onChange(c: OwnSettings): void;
@@ -16,7 +18,7 @@ interface Props {
   onLoop(loop: Loop): void;
 }
 
-export function SettingsFields({ settings: s, volumes, loop, barCount, currentBar, onChange, onVolumes, onLoop }: Props) {
+export function SettingsFields({ settings: s, volumes, loop, barCount, bpm, currentBar, onChange, onVolumes, onLoop }: Props) {
   const volume = (title: string, key: keyof Volumes) => (
     <Slider title={title} value={Math.round(volumes[key] * 100)} onSet={(n) => onVolumes({ [key]: n / 100 })} />
   );
@@ -28,7 +30,7 @@ export function SettingsFields({ settings: s, volumes, loop, barCount, currentBa
       <Bars value={loop} count={barCount} current={currentBar} onChange={onLoop} />
       <Choice title="Строгость" value={s.strictness} onPick={(strictness) => onChange({ strictness })} options={[['soft', 'Мягко'], ['normal', 'Обычно'], ['strict', 'Строго']]} />
       <Choice title="Названия нот" value={s.names ? 'on' : 'off'} onPick={(v) => onChange({ names: v === 'on' })} options={[['on', 'Показывать'], ['off', 'Скрыть']]} />
-      <Slider title="Скорость" min={MIN_SPEED} value={s.speed} onSet={(speed) => onChange({ speed })} />
+      <Tempo songBpm={bpm} speed={s.speed} onSet={(speed) => onChange({ speed })} />
       {volume('Метроном', 'metronome')}
       {volume('Громкость песни', 'song')}
       {volume('Громкость моих клавиш', 'keys')}
@@ -83,11 +85,26 @@ function Bars({ value, count, current, onChange }: { value: Loop; count: number;
   );
 }
 
-function Slider({ title, value, min = 0, onSet }: { title: string; value: number; min?: number; onSet(n: number): void }) {
+function Tempo({ songBpm, speed, onSet }: { songBpm: number; speed: number; onSet(speed: number): void }) {
+  const [min, max, value] = [MIN_SPEED, MAX_SPEED, speed].map((s) => bpmOf(s, songBpm)) as [number, number, number];
+  const set = (bpm: number): void => onSet(speedOf(bpm, songBpm));
+  return (
+    <div className="play-slider">
+      <span><span>Темп</span><span>{bpmText(value)}</span></span>
+      <div className="play-tempo">
+        <button type="button" aria-label="Медленнее" disabled={value <= min} onClick={() => set(value - 1)}>−</button>
+        <input type="range" aria-label="Темп" aria-valuetext={bpmText(value)} min={min} max={max} value={value} onChange={(e) => set(Number(e.target.value))} />
+        <button type="button" aria-label="Быстрее" disabled={value >= max} onClick={() => set(value + 1)}>+</button>
+      </div>
+    </div>
+  );
+}
+
+function Slider({ title, value, onSet }: { title: string; value: number; onSet(n: number): void }) {
   return (
     <label className="play-slider">
-      <span><span>{title}</span><span>{min === 0 && value === 0 ? 'выкл.' : `${value}%`}</span></span>
-      <input type="range" aria-label={title} min={min} max={100} step={5} value={value} onChange={(e) => onSet(Number(e.target.value))} />
+      <span><span>{title}</span><span>{value === 0 ? 'выкл.' : `${value}%`}</span></span>
+      <input type="range" aria-label={title} min={0} max={100} step={5} value={value} onChange={(e) => onSet(Number(e.target.value))} />
     </label>
   );
 }

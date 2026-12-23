@@ -7,6 +7,8 @@ interface Props {
   song: SongSettings;
   loop: Loop;
   barCount: number;
+  /** Темп песни, ударов в минуту. */
+  bpm: number;
   /** Такт, на котором остановились. */
   currentBar: number;
   onLoop(loop: Loop): void;
@@ -18,7 +20,7 @@ interface Props {
 }
 
 /** Окно паузы поверх экрана игры. Показывай, пока игра стоит: при открытии запоминает, с чем играли. */
-export function PausePanel({ song, loop, barCount, currentBar, onLoop, onContinue, onRestart, onListenSong, onListenPart }: Props) {
+export function PausePanel({ song, loop, barCount, bpm, currentBar, onLoop, onContinue, onRestart, onListenSong, onListenPart }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLButtonElement>(null);
   const pass = `${song.settings.mode} ${song.settings.hands} ${loop?.from}-${loop?.to}`;
@@ -45,7 +47,7 @@ export function PausePanel({ song, loop, barCount, currentBar, onLoop, onContinu
           ? <p>Настройки только для этой песни. <button type="button" className="play-link" onClick={song.reset}>Вернуть общие</button> <button type="button" className="play-link" onClick={song.makeDefault}>Сделать общими</button></p>
           : <p>Сейчас общие настройки. Изменения останутся в этой песне.</p>}
       </header>
-      <SettingsFields settings={song.settings} volumes={song.volumes} loop={loop} barCount={barCount} currentBar={currentBar}
+      <SettingsFields settings={song.settings} volumes={song.volumes} loop={loop} barCount={barCount} bpm={bpm} currentBar={currentBar}
         onChange={song.change} onVolumes={song.changeVolumes} onLoop={onLoop} />
       <footer>
         <button type="button" ref={main} className="primary play-main" onClick={go}>{fresh ? 'Начать' : 'Продолжить'}</button>

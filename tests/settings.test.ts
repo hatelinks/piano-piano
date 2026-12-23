@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, DEFAULT_VOLUMES } from '../src/core/game/types';
-import { changeSong, changeVolumes, EMPTY, hasOwn, makeDefault, parseStored, resetSong, resolve } from '../src/core/settings';
+import { odeToJoy } from '../src/core/score/odeToJoy';
+import { changeSong, changeVolumes, bpmOf, EMPTY, hasOwn, makeDefault, parseStored, resetSong, resolve, speedOf } from '../src/core/settings';
 
 describe('настройки песни', () => {
   it('без своих настроек песня играется с общими', () => {
@@ -29,9 +30,10 @@ describe('настройки песни', () => {
     expect(resolve(stored, 'other').speed).toBe(70);
   });
 
-  it('скорость держится в границах 50–100', () => {
+  it('темп держится в границах 50–150% от темпа песни', () => {
     expect(resolve(changeSong(EMPTY, 'ode', { speed: 20 }), 'ode').speed).toBe(50);
-    expect(resolve(changeSong(EMPTY, 'ode', { speed: 140 }), 'ode').speed).toBe(100);
+    expect(resolve(changeSong(EMPTY, 'ode', { speed: 140 }), 'ode').speed).toBe(140);
+    expect(resolve(changeSong(EMPTY, 'ode', { speed: 400 }), 'ode').speed).toBe(150);
   });
 });
 
@@ -55,5 +57,26 @@ describe('сохранённые настройки', () => {
     expect(got.common).toEqual({ ...DEFAULT_SETTINGS, hands: 'both' });
     expect(got.volumes).toEqual({ ...DEFAULT_VOLUMES, keys: 0.5 });
     expect(got.songs).toEqual({ ode: { view: 'falling' } });
+  });
+});
+
+describe('темп в ударах в минуту', () => {
+  it('по умолчанию «Ода к радости» идёт как раньше: 80', () => {
+    expect(bpmOf(DEFAULT_SETTINGS.speed, odeToJoy.bpm)).toBe(80);
+  });
+
+  it('выбранное число возвращается тем же для любой песни', () => {
+    for (const base of [57, 76, 100, 132]) {
+      for (let bpm = Math.ceil(base / 2); bpm <= base * 1.5; bpm++) {
+        const stored = parseStored(JSON.stringify(changeSong(EMPTY, 'x', { speed: speedOf(bpm, base) })));
+        expect(bpmOf(resolve(stored, 'x').speed, base)).toBe(bpm);
+      }
+    }
+  });
+
+  it('скорость, сохранённая до появления темпа, читается', () => {
+    const old = '{"common":{"speed":70},"volumes":{},"songs":{"ode":{"speed":65}}}';
+    expect(bpmOf(resolve(parseStored(old), 'ode').speed, 100)).toBe(65);
+    expect(bpmOf(resolve(parseStored(old), 'other').speed, 100)).toBe(70);
   });
 });
