@@ -63,6 +63,7 @@ test('звук, выключенный на странице проверки, �
   await tap(page, 60);
   expect(await starts()).toBe(0);
   await page.getByRole('button', { name: 'В меню' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Настройки' })).toBeVisible(); // адрес меняется не мгновенно
   await tap(page, 60);
   await expect.poll(starts).toBe(1);
 });
