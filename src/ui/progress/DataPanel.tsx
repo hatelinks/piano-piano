@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { hasUnsaved, PROBLEM_TEXT } from '../../core/progress/backup';
 import { countLessons, hasProgress } from '../../core/progress/progress';
 import { install, installState, onInstallChange, type InstallState } from '../../platform/install';
+import { offlineState, onOfflineChange, type OfflineState } from '../../platform/offline';
 import { askPersistent, type Persistence } from '../../platform/storage';
 import './progress.css';
 import { exportToFile, importFromText, useProgress } from './useProgress';
@@ -21,12 +22,19 @@ const HOW_TO_INSTALL: Record<Exclude<InstallState, 'installed' | 'ready'>, strin
   other: 'Открой эту страницу в Chrome или Safari: там приложение можно установить.',
 };
 
+const OFFLINE: Record<OfflineState, { text: string; good: boolean }> = {
+  ready: { text: '✓ Приложение скачано и работает без интернета. Новая версия включается при следующем запуске.', good: true },
+  loading: { text: 'Приложение скачивается, чтобы работать без интернета…', good: false },
+  unsupported: { text: 'В этом браузере приложение работает только с интернетом.', good: false },
+};
+
 /** Прогресс: сохранить в файл, загрузить из файла, хранилище и установка. Вставляется в настройки как есть. */
 export function DataPanel() {
   const { progress, backup, ready } = useProgress();
   const [message, setMessage] = useState<{ text: string; bad?: boolean } | null>(null);
   const [storage, setStorage] = useState<Persistence | null>(null);
   const app = useSyncExternalStore(onInstallChange, installState);
+  const offline = useSyncExternalStore(onOfflineChange, offlineState);
   const file = useRef<HTMLInputElement>(null);
 
   // После установки Chrome охотнее даёт постоянное хранилище: спрашиваем заново.
@@ -88,6 +96,10 @@ export function DataPanel() {
             {app === 'ready' ? <div className="actions"><button onClick={() => void install()}>Установить приложение</button></div> : <p>{HOW_TO_INSTALL[app]}</p>}
           </>
         )}
+      </section>
+      <section>
+        <h2>Без интернета</h2>
+        <p className={OFFLINE[offline].good ? 'ok' : undefined}>{OFFLINE[offline].text}</p>
       </section>
     </div>
   );

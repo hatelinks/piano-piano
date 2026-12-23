@@ -5,6 +5,8 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:4173',
+    // Кэш service worker мешал бы проверкам; он включён только в e2e/offline.spec.ts.
+    serviceWorkers: 'block',
     viewport: { width: 1280, height: 760 },
     launchOptions: process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {},
   },
