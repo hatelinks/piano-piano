@@ -1,0 +1,7 @@
+Salamander Grand Piano V3
+Author: Alexander Holm
+Source: https://archive.org/details/SalamanderGrandPianoV3
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0), https://creativecommons.org/licenses/by/3.0/
+
+Changes: velocity layers 4, 8 and 12 only, notes A1 to C7; leading silence removed,
+shortened with a fade-out, converted to MP3. See tools/piano-samples.sh.
