@@ -2,6 +2,7 @@ import type { Route } from '../core/nav';
 import { findSong } from '../core/score/songs';
 import { CheckApp } from './check/CheckApp';
 import { useInput, type Input } from './check/useInput';
+import { KeyboardBanner } from './KeyboardStatus';
 import { CoursesScreen } from './menu/CoursesScreen';
 import { Menu } from './menu/Menu';
 import { SettingsScreen } from './menu/SettingsScreen';
@@ -16,7 +17,7 @@ export function App() {
   const [route, go] = useRoute();
   return (
     <>
-      {input.lost && <div className="banner" role="alert">Клавиатура отключилась. Проверь кабель или Bluetooth. Когда она вернётся, продолжай играть.</div>}
+      <KeyboardBanner input={input} />
       <Screen route={route} go={go} input={input} />
     </>
   );

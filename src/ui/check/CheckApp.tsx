@@ -20,7 +20,10 @@ export function CheckApp({ input, onHome }: { input: Input; onHome(): void }) {
   const [range, setRange] = useState({ low: 48, high: 84 });
   const [results, setResults] = useState<TaskResult[]>([]);
   const tasks = useMemo(() => buildTasks(range.low, range.high), [range]);
-  const { listen } = input;
+  const { listen, setSound } = input;
+
+  // Выключатель звука только для проверки: в остальных окнах клавиши звучат всегда.
+  useEffect(() => () => setSound(true), [setSound]);
 
   useEffect(() => {
     if (screen.at !== 'range') return;

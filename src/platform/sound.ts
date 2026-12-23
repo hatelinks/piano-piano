@@ -19,6 +19,8 @@ const gainOf = (volume: number): number => Math.min(1, Math.max(0, volume)) ** 2
 /** Отсчёт слышен, даже если метроном выключен: без него не понять, когда вступать. */
 const COUNT_IN_VOLUME = 0.3;
 const TICK_MS = 25;
+/** Если звук просыпался дольше, нажатие уже не играем: иначе оно прозвучит невпопад. */
+const WAKE_MS = 300;
 /** Нота запасного звука. */
 const SPARE_NOTE = 60;
 
@@ -140,6 +142,8 @@ export class Sound {
   /** Сколько записей рояля не загрузилось. Играть можно, не дожидаясь. */
   readonly loaded: Promise<number>;
   private readonly keys: Piano;
+  /** Нажатые, пока звук просыпается. */
+  private readonly waking = new Set<number>();
   private readonly song: Piano;
   private readonly clicker: Clicker;
   private following: { song: Song; clock: SongClock; playback: Playback; timer: ReturnType<typeof setInterval> } | null = null;
@@ -170,11 +174,16 @@ export class Sound {
 
   /** Своя клавиша. id из NoteEvent. */
   keyDown(id: number, midi: number, velocity: number): void {
-    this.wake();
-    this.keys.start(id, midi, velocity);
+    if (this.running) return this.keys.start(id, midi, velocity);
+    const pressed = performance.now();
+    this.waking.add(id);
+    void this.context.resume().then(() => {
+      if (this.waking.delete(id) && performance.now() - pressed < WAKE_MS) this.keys.start(id, midi, velocity);
+    }, () => this.waking.delete(id));
   }
 
   keyUp(id: number): void {
+    this.waking.delete(id);
     this.keys.stop(id);
   }
 
@@ -230,9 +239,14 @@ export class Sound {
     });
   }
 
+  /** false: браузер держит звук выключенным, пока человек не нажмёт на страницу. */
+  get running(): boolean {
+    return this.context.state === 'running';
+  }
+
   /** Браузер усыпляет звук до первого нажатия, а иногда и после сна компьютера. */
   wake(): void {
-    if (this.context.state !== 'running') void this.context.resume();
+    if (!this.running) void this.context.resume();
   }
 
   close(): void {

@@ -23,3 +23,43 @@ export const tap = async (page: Page, midi: number) => {
   await send(page, 0x90, midi, 90);
   await send(page, 0x80, midi, 0);
 };
+
+/** Слушает то, что страница отдаёт в колонки: window.peak() даёт громкость сейчас. */
+export async function hear(page: Page): Promise<() => Promise<number>> {
+  await page.addInitScript(() => {
+    const connect = AudioNode.prototype.connect as (this: AudioNode, to: AudioNode) => AudioNode;
+    AudioNode.prototype.connect = function (this: AudioNode, to: AudioNode) {
+      if (to instanceof AudioDestinationNode) {
+        const probe = this.context.createAnalyser();
+        connect.call(this, probe);
+        Object.assign(window, { peak: () => {
+          const b = new Float32Array(probe.fftSize);
+          probe.getFloatTimeDomainData(b);
+          return Math.max(...b);
+        } });
+      }
+      return connect.call(this, to);
+    } as typeof AudioNode.prototype.connect;
+  });
+  return () => page.evaluate(() => (window as unknown as { peak(): number }).peak());
+}
+
+/** Доступ к MIDI разрешён в прошлый раз. */
+export const midiAllowed = (page: Page) => page.addInitScript(() => {
+  const query = navigator.permissions.query.bind(navigator.permissions);
+  navigator.permissions.query = (async (d: PermissionDescriptor) => ((d.name as string) === 'midi' ? { state: 'granted' } : query(d))) as typeof query;
+});
+
+/** Сколько раз клавиша рояля начинала звучать: window.starts. */
+export async function countStarts(page: Page): Promise<() => Promise<number>> {
+  await page.addInitScript(() => {
+    const w = window as unknown as { starts: number };
+    w.starts = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      w.starts++;
+      return start.apply(this, args as []);
+    };
+  });
+  return () => page.evaluate(() => (window as unknown as { starts: number }).starts);
+}

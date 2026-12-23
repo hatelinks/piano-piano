@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { SHELVES, type Difficulty, type SongEntry } from '../../core/score/songs';
 import type { Input } from '../check/useInput';
-import { MidiStatus } from './MidiStatus';
+import { KeyboardStatus } from '../KeyboardStatus';
 
 const DIFFICULTY: Record<Difficulty, string> = { easy: 'Простая', medium: 'Средняя', hard: 'Сложная' };
 
@@ -15,7 +15,7 @@ export function SongsScreen({ input, onPlay }: { input: Input; onPlay(id: string
   return (
     <>
       <h1>Песни</h1>
-      <MidiStatus input={input} />
+      <KeyboardStatus input={input} />
       {stuck && input.problem && <div><button onClick={() => onPlay(stuck)}>Играть на экране</button></div>}
       {SHELVES.map((shelf) => (
         <section key={shelf.id} className="shelf" aria-labelledby={`shelf-${shelf.id}`}>

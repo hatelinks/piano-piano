@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fakeMidi, plug, send, tap } from './midi';
+import { fakeMidi, hear, plug, send, tap } from './midi';
 
 const lit = (page: Page) => page.locator('.key.now').evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-midi'))));
 
@@ -104,26 +104,6 @@ test('Bluetooth с неверными метками времени: задер�
   expect(report).toContain('метки клавиатуры неверны');
   expect(Number(/обычно (\d+) мс/.exec(report)![1])).toBeLessThan(100);
 });
-
-/** Слушает то, что страница отдаёт в колонки: window.peak() даёт громкость сейчас. */
-async function hear(page: Page): Promise<() => Promise<number>> {
-  await page.addInitScript(() => {
-    const connect = AudioNode.prototype.connect as (this: AudioNode, to: AudioNode) => AudioNode;
-    AudioNode.prototype.connect = function (this: AudioNode, to: AudioNode) {
-      if (to instanceof AudioDestinationNode) {
-        const probe = this.context.createAnalyser();
-        connect.call(this, probe);
-        Object.assign(window, { peak: () => {
-          const b = new Float32Array(probe.fftSize);
-          probe.getFloatTimeDomainData(b);
-          return Math.max(...b);
-        } });
-      }
-      return connect.call(this, to);
-    } as typeof AudioNode.prototype.connect;
-  });
-  return () => page.evaluate(() => (window as unknown as { peak(): number }).peak());
-}
 
 test('нажатая клавиша звучит роялем и замолкает, когда её отпустили', async ({ page }) => {
   const peak = await hear(page);

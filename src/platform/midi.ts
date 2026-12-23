@@ -34,6 +34,15 @@ export class MidiConnection {
     this.refresh();
   }
 
+  /** Доступ разрешили раньше: open не покажет вопрос браузера. */
+  static async allowed(): Promise<boolean> {
+    try {
+      return (await navigator.permissions.query({ name: 'midi' as PermissionName })).state === 'granted';
+    } catch {
+      return false;
+    }
+  }
+
   static async open(): Promise<MidiConnection> {
     if (!navigator.requestMIDIAccess) throw new MidiError('unsupported');
     try {
