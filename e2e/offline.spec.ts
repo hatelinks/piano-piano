@@ -97,6 +97,7 @@ test('новая версия: с сетью видна сразу, без се�
   await site.stop();
   await page.reload();
   await expect(page).toHaveTitle('Piano Piano 2');
+  await page.goto(`${site.url}#/songs`);
   await expect(page.getByRole('button', { name: 'Играть' }).first()).toBeVisible();
   expect(await fileOk(page, 'piano/8/60.mp3')).toBe(true);
 });
