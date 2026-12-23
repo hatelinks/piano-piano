@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { summarize } from '../../core/game/result';
 import { TempoSession } from '../../core/game/tempoSession';
 import type { Loop } from '../../core/game/types';
 import type { Song } from '../../core/score/types';
 import { keepAwake } from '../../platform/wakeLock';
 import type { Input } from '../check/useInput';
+import { recordSong } from '../progress/useProgress';
 import { PausePanel } from './PausePanel';
 import { PlayScreen } from './PlayScreen';
 import { ResultScreen } from './ResultScreen';
@@ -37,6 +38,8 @@ export function SongGame({ song, input, onSongs }: { song: Song; input: Input; o
       stored.change(c);
     },
   };
+  /** Проход, результат которого уже записан: итог рисуется много раз, записать нужно один. */
+  const saved = useRef(-1);
   const range = useMemo(() => loop ?? { from: 1, to: song.bars }, [loop, song]);
 
   return (
@@ -47,6 +50,12 @@ export function SongGame({ song, input, onSongs }: { song: Song; input: Input; o
           <PausePanel song={panel} loop={loop} barCount={song.bars} currentBar={game.bar} onLoop={setLoop} onContinue={game.resume} onRestart={again} onListenSong={() => game.start('song')} onListenPart={() => game.start('part')} />
         ) : game.phase === 'done' ? (
           <div className="result-over">
+            <OnShow run={() => {
+              // В прогресс идёт только песня целиком: повтор тактов это тренировка.
+              if (loop !== null || saved.current === run || !game.states.length) return;
+              saved.current = run;
+              void recordSong(song.id, summarize(game.states, settings.mode, song), settings);
+            }} />
             <ResultScreen title={song.title} result={summarize(game.states, settings.mode, song)} settings={settings} loop={loop}
               onRepeat={(bars, speed) => {
                 setLoop(bars);
@@ -62,4 +71,9 @@ export function SongGame({ song, input, onSongs }: { song: Song; input: Input; o
         ) : null
       )} />
   );
+}
+
+function OnShow({ run }: { run(): void }) {
+  useEffect(run, []);
+  return null;
 }

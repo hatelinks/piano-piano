@@ -1,0 +1,5 @@
+.data-panel { display: grid; gap: 1.4rem; text-align: left; }
+.data-panel section { display: grid; gap: .5rem; }
+.data-panel .bad { color: #ffc2cf; font-weight: 700; }
+.export-reminder { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; justify-content: space-between; text-align: left; background: var(--bg2); border: 2px solid var(--sun); border-radius: 16px; padding: .8rem 1.1rem; }
+.export-reminder p { flex: 1 1 18rem; }
