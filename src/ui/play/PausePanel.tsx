@@ -17,10 +17,11 @@ interface Props {
   onRestart(): void;
   onListenSong(): void;
   onListenPart(): void;
+  onSongs(): void;
 }
 
 /** Окно паузы поверх экрана игры. Показывай, пока игра стоит: при открытии запоминает, с чем играли. */
-export function PausePanel({ song, loop, barCount, bpm, currentBar, onLoop, onContinue, onRestart, onListenSong, onListenPart }: Props) {
+export function PausePanel({ song, loop, barCount, bpm, currentBar, onLoop, onContinue, onRestart, onListenSong, onListenPart, onSongs }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLButtonElement>(null);
   const pass = `${song.settings.mode} ${song.settings.hands} ${loop?.from}-${loop?.to}`;
@@ -42,7 +43,10 @@ export function PausePanel({ song, loop, barCount, bpm, currentBar, onLoop, onCo
       go();
     }}>
       <header>
-        <h1 id="play-pause-title">Пауза</h1>
+        <div>
+          <h1 id="play-pause-title">Пауза</h1>
+          <button type="button" className="ghost" onClick={onSongs}>К песням</button>
+        </div>
         {song.own
           ? <p>Настройки только для этой песни. <button type="button" className="play-link" onClick={song.reset}>Вернуть общие</button> <button type="button" className="play-link" onClick={song.makeDefault}>Сделать общими</button></p>
           : <p>Сейчас общие настройки. Изменения останутся в этой песне.</p>}

@@ -2,6 +2,7 @@
 .play-pause { width: min(1040px, calc(100vw - 2rem)); max-width: none; max-height: calc(100dvh - 1.5rem); overflow: auto; border: 0; border-radius: 28px; padding: 1.75rem 2.25rem; color: var(--ink); background: var(--bg); }
 .play-pause::backdrop { background: rgb(29 17 83 / .78); }
 .play-pause header, .play-result header { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; align-items: center; justify-content: space-between; }
+.play-pause header > div { display: flex; align-items: center; gap: 1.25rem; }
 .play-pause h1 { font-size: 2rem; font-weight: 900; }
 .play-pause header p, .play-result header p { color: var(--soft); }
 .play-pause footer, .play-result footer { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }

@@ -127,3 +127,9 @@ test('темп, сохранённый раньше как скорость, о�
   await open(page, 'screen=pause');
   await expect(page.getByText('70 ударов в минуту')).toBeVisible();
 });
+
+test('с паузы можно выйти к песням', async ({ page }) => {
+  await open(page, 'screen=pause');
+  await page.getByRole('button', { name: 'К песням' }).click();
+  await expect(page.locator('output')).toHaveText('песни');
+});

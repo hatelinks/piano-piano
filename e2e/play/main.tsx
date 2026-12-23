@@ -29,7 +29,7 @@ function Demo() {
   return (
     <>
       {screen === 'pause'
-        ? open && <PausePanel song={song} loop={loop} barCount={16} bpm={100} currentBar={3} onLoop={setLoop} onContinue={say('продолжить')} onRestart={say('заново')} onListenSong={say('песня')} onListenPart={say('партия')} />
+        ? open && <PausePanel song={song} loop={loop} barCount={16} bpm={100} currentBar={3} onLoop={setLoop} onContinue={say('продолжить')} onRestart={say('заново')} onListenSong={say('песня')} onListenPart={say('партия')} onSongs={say('песни')} />
         : <ResultScreen title="Ода к радости" bpm={100} result={screen === 'perfect' ? perfect : result} settings={{ ...song.settings, mode: screen === 'perfect' ? 'wait' : 'tempo' }} loop={null}
             onRepeat={(l, speed) => setLog(`повтор ${l.from}-${l.to} на ${speed}`)} onAgain={say('ещё раз')} onSongs={say('песни')} />}
       <output>{log}</output>

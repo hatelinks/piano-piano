@@ -44,7 +44,7 @@ export function SongGame({ song, input, onSongs }: { song: Song; input: Input; o
       onView={(view) => stored.change({ view })}
       overlay={(game) => (
         game.phase === 'paused' ? (
-          <PausePanel song={panel} loop={loop} barCount={song.bars} bpm={song.bpm} currentBar={game.bar} onLoop={setLoop} onContinue={game.resume} onRestart={again} onListenSong={() => game.start('song')} onListenPart={() => game.start('part')} />
+          <PausePanel song={panel} loop={loop} barCount={song.bars} bpm={song.bpm} currentBar={game.bar} onLoop={setLoop} onContinue={game.resume} onRestart={again} onListenSong={() => game.start('song')} onListenPart={() => game.start('part')} onSongs={onSongs} />
         ) : game.phase === 'done' ? (
           <div className="result-over">
             <ResultScreen title={song.title} bpm={song.bpm} result={summarize(game.states, settings.mode, song)} settings={settings} loop={loop}
