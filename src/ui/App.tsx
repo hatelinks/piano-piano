@@ -11,7 +11,7 @@ import { SheetScreen } from './menu/SheetScreen';
 import { SongsScreen } from './menu/SongsScreen';
 import { TrainingsScreen } from './menu/TrainingsScreen';
 import { SongGame } from './play/SongGame';
-import { useProgress } from './progress/useProgress';
+import { recordSong, useProgress } from './progress/useProgress';
 import { useRoute } from './useRoute';
 
 /** Ввод и звук одни на всё приложение: экраны получают input и сами их не создают. */
@@ -30,7 +30,7 @@ function Screen({ route, go, input }: { route: Route; go(to: Route): void; input
   const { progress, skipLesson, resetLesson } = useProgress();
   if (route.at === 'check') return <CheckApp input={input} onHome={() => go({ at: 'settings' })} />;
   const song = route.at === 'song' || route.at === 'sheet' ? findSong(route.id) : undefined;
-  if (song && route.at === 'song') return <SongGame key={song.id} song={song} input={input} onSongs={() => go({ at: 'songs' })} />;
+  if (song && route.at === 'song') return <SongGame key={song.id} song={song} input={input} onExit={() => go({ at: 'songs' })} onDone={(result, settings) => void recordSong(song.id, result, settings)} />;
   return (
     <Menu route={route}>
       {route.at === 'courses' && <CoursesScreen progress={progress} />}

@@ -59,13 +59,20 @@ export function resetSong(stored: StoredSettings, song: string): StoredSettings 
   return { ...stored, songs: Object.fromEntries(Object.entries(stored.songs).filter(([id]) => id !== song)) };
 }
 
-/** «Сделать общими»: настройки песни становятся общими. */
-export function makeDefault(stored: StoredSettings, song: string): StoredSettings {
-  return { ...resetSong(stored, song), common: resolve(stored, song) };
+/**
+ * «Сделать общими»: настройки песни становятся общими.
+ * В упражнении остаётся своим то, что задал урок, и общим не становится: левая рука нужна только ему.
+ */
+export function makeDefault(stored: StoredSettings, song: string, hint: OwnSettings = {}): StoredSettings {
+  const own = Object.entries(stored.songs[song] ?? {});
+  const kept = Object.fromEntries(own.filter(([key]) => key in hint));
+  const common = { ...stored.common, ...Object.fromEntries(own.filter(([key]) => !(key in hint))) };
+  const rest = { ...resetSong(stored, song), common };
+  return Object.keys(kept).length ? changeSong(rest, song, kept) : rest;
 }
 
-/** С чем играть песню сейчас. */
-export const resolve = (stored: StoredSettings, song: string): PlaySettings => ({ ...stored.common, ...stored.songs[song] });
+/** С чем играть песню сейчас. hint: с чем её предлагает урок. Своё важнее урока, урок важнее общего. */
+export const resolve = (stored: StoredSettings, song: string, hint: OwnSettings = {}): PlaySettings => ({ ...stored.common, ...hint, ...stored.songs[song] });
 export const hasOwn = (stored: StoredSettings, song: string): boolean => Object.keys(stored.songs[song] ?? {}).length > 0;
 
 export function parseStored(text: string | null): StoredSettings {

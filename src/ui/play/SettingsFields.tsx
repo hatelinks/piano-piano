@@ -13,12 +13,15 @@ interface Props {
   bpm: number;
   /** С этого такта предлагаем фрагмент. */
   currentBar: number;
+  oneHand: boolean;
+  /** «Всю песню» */
+  whole: string;
   onChange(c: OwnSettings): void;
   onVolumes(c: Partial<Volumes>): void;
   onLoop(loop: Loop): void;
 }
 
-export function SettingsFields({ settings: s, volumes, loop, barCount, bpm, currentBar, onChange, onVolumes, onLoop }: Props) {
+export function SettingsFields({ settings: s, volumes, loop, barCount, bpm, currentBar, oneHand, whole, onChange, onVolumes, onLoop }: Props) {
   const volume = (title: string, key: keyof Volumes) => (
     <Slider title={title} value={Math.round(volumes[key] * 100)} onSet={(n) => onVolumes({ [key]: n / 100 })} />
   );
@@ -26,8 +29,8 @@ export function SettingsFields({ settings: s, volumes, loop, barCount, bpm, curr
     <div className="play-fields">
       <Choice title="Режим" value={s.mode} onPick={(mode) => onChange({ mode })} options={[['wait', MODE_TEXT.wait], ['tempo', MODE_TEXT.tempo]]} />
       <Choice title="Вид" value={s.view} onPick={(view) => onChange({ view })} options={[['staff', 'Нотный стан'], ['falling', 'Падающие ноты']]} />
-      <Choice title="Рука" value={s.hands} onPick={(hands) => onChange({ hands })} options={[['right', 'Правая'], ['left', 'Левая'], ['both', 'Обе']]} />
-      <Bars value={loop} count={barCount} current={currentBar} onChange={onLoop} />
+      {!oneHand && <Choice title="Рука" value={s.hands} onPick={(hands) => onChange({ hands })} options={[['right', 'Правая'], ['left', 'Левая'], ['both', 'Обе']]} />}
+      <Bars whole={whole} value={loop} count={barCount} current={currentBar} onChange={onLoop} />
       <Choice title="Строгость" value={s.strictness} onPick={(strictness) => onChange({ strictness })} options={[['soft', 'Мягко'], ['normal', 'Обычно'], ['strict', 'Строго']]} />
       <Choice title="Названия нот" value={s.names ? 'on' : 'off'} onPick={(v) => onChange({ names: v === 'on' })} options={[['on', 'Показывать'], ['off', 'Скрыть']]} />
       <Tempo songBpm={bpm} speed={s.speed} onSet={(speed) => onChange({ speed })} />
@@ -50,7 +53,7 @@ function Choice<T extends string>({ title, value, options, onPick }: { title: st
   );
 }
 
-function Bars({ value, count, current, onChange }: { value: Loop; count: number; current: number; onChange(loop: Loop): void }) {
+function Bars({ whole, value, count, current, onChange }: { whole: string; value: Loop; count: number; current: number; onChange(loop: Loop): void }) {
   const id = useId();
   const [picking, setPicking] = useState(false);
   const pick = (): void => {
@@ -71,7 +74,7 @@ function Bars({ value, count, current, onChange }: { value: Loop; count: number;
         <button type="button" aria-pressed={!value} onClick={() => {
           setPicking(false);
           onChange(null);
-        }}>Всю песню</button>
+        }}>{whole}</button>
         {value && <button type="button" aria-pressed onClick={() => setPicking(true)}>{rangeText(value)}</button>}
         <button type="button" aria-expanded={picking} onClick={pick}>Выбрать…</button>
       </div>
