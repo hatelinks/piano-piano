@@ -11,18 +11,19 @@ export function pitch(name: string): number {
 
 /**
  * Партия одной руки из записи «нота:длина». Без длины четверть, «_» пауза, черта | только для чтения.
- * Палец берётся по имени ноты: у руки, которая не сдвигается, он всегда один.
+ * Палец берётся по имени ноты: у руки, которая не сдвигается, он всегда один. Другой палец пишется «C4@2».
  */
 export function part(hand: Hand, text: string, fingers: Readonly<Record<string, number>>): ScoreNote[] {
   let beat = 0;
   const notes: ScoreNote[] = [];
   for (const token of text.split(/[\s|]+/).filter(Boolean)) {
-    const [name = '', length = '1'] = token.split(':');
+    const [key = '', length = '1'] = token.split(':');
+    const [name = '', own] = key.split('@');
     const beats = Number(length);
     if (!(beats > 0)) throw new Error(`Неверная длина ${token}`);
     if (name !== '_') {
-      const finger = fingers[name];
-      if (finger === undefined) throw new Error(`Нет пальца для ноты ${token}`);
+      const finger = own === undefined ? fingers[name] : Number(own);
+      if (finger === undefined || !(finger >= 1 && finger <= 5)) throw new Error(`Нет пальца для ноты ${token}`);
       notes.push({ id: `${hand}-${notes.length}`, hand, midi: pitch(name), finger, beat, beats });
     }
     beat += beats;

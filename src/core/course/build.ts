@@ -1,6 +1,6 @@
 import type { Hands, Mode } from '../game/types';
 import { merge, part, pitch } from '../score/notation';
-import type { Hand } from '../score/types';
+import type { Hand, Song } from '../score/types';
 import type { Finger, LessonAnimation } from './animations';
 import type { Exercise, ExerciseStep, ExplainStep, TaughtNote } from './types';
 
@@ -56,3 +56,15 @@ export const play = (title: string, text: readonly string[], sketch: Omit<Sketch
 );
 
 const beatsIn = (text: string): number => text.split(/[\s|]+/).filter(Boolean).reduce((sum, token) => sum + Number(token.split(':')[1] ?? 1), 0);
+
+/** Кусок песни как отдельное упражнение: ноты от доли `from` до доли `to`, такты целые. */
+export function excerpt(song: Song, id: string, title: string, from: number, to: number): Exercise {
+  const first = Math.floor(from / song.beatsPerBar);
+  const shift = first * song.beatsPerBar;
+  const inside = <T extends { beat: number }>(notes: readonly T[]): T[] => notes.filter((n) => n.beat >= from && n.beat < to).map((n) => ({ ...n, beat: n.beat - shift }));
+  return {
+    hands: 'both',
+    mode: 'wait',
+    song: { ...song, id, title, bars: Math.ceil(to / song.beatsPerBar) - first, notes: inside(song.notes), backing: inside(song.backing) },
+  };
+}
