@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const open = (page: Page, animation: string) => page.goto(`http://localhost:4174/e2e/animations/index.html?animation=${animation}`);
-const ALL = ['posture', 'hand-shape', 'finger-numbers', 'finger-numbers-right', 'finger-keys', 'finger-keys-left'];
+const ALL = ['posture', 'hand-shape', 'finger-numbers', 'finger-numbers-right', 'finger-keys', 'finger-keys-left', 'finger-keys-black', 'finger-keys-down', 'key-groups', 'rhythm-long', 'rhythm-rest', 'rhythm-eighths', 'hands-turns'];
 
 for (const animation of ALL) {
   test(`${animation}: сама доходит до конца и останавливается, сеть не нужна`, async ({ page, context }) => {
@@ -38,7 +38,7 @@ test('пауза останавливает, кнопки листают по ш
 
 test('палец стоит на своей клавише у обеих рук', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [animation, midis] of [['finger-keys', [60, 62, 64]], ['finger-keys-left', [48, 50, 52, 54]]] as const) {
+  for (const [animation, midis] of [['finger-keys', [60, 62, 64]], ['finger-keys-left', [48, 50, 52, 54]], ['finger-keys-black', [60, 63, 66, 67]], ['finger-keys-down', [60, 59, 57, 55]]] as const) {
     await open(page, animation);
     for (const midi of midis) {
       await page.getByRole('button', { name: 'Следующий шаг' }).click();
@@ -49,6 +49,37 @@ test('палец стоит на своей клавише у обеих рук'
       expect(finger.y + finger.height / 2).toBeLessThan(key.y + key.height);
     }
   }
+});
+
+test('на чёрные клавиши палец тянется, а рука стоит на месте', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'finger-keys-black');
+  const places = new Set<number>();
+  for (let i = 0; i < 4; i++) {
+    await page.getByRole('button', { name: 'Следующий шаг' }).click();
+    places.add(Math.round((await page.locator('.top-hand .palm').first().boundingBox())!.x));
+  }
+  expect(places.size).toBe(1);
+  await page.getByRole('button', { name: 'Следующий шаг' }).click();
+  await expect(page.getByText('Рука остаётся на месте')).toBeVisible();
+});
+
+test('ритм: нота светится столько счётов, сколько длится', async ({ page }) => {
+  await page.clock.install();
+  await open(page, 'rhythm-long');
+  await page.getByRole('button', { name: 'Следующий шаг' }).click();
+  await page.getByRole('button', { name: 'Продолжить' }).click();
+  await expect(page.getByText('3 из 3')).toBeHidden();
+  const lit: string[] = [];
+  for (let i = 0; i < 100 && lit.length < 4; i++) {
+    await page.clock.runFor(100);
+    if (!(await page.getByText('3 из 3').isVisible())) continue;
+    const word = await page.locator('.count-word.now').textContent();
+    const beats = await page.locator('.beat-note.active').getAttribute('data-beats');
+    const now = `${word} ${beats}`;
+    if (lit.at(-1) !== now) lit.push(now);
+  }
+  expect(lit).toEqual(['раз 1', 'два 1', 'три 2', 'четыре 2']);
 });
 
 test('при уменьшенном движении сама не запускается', async ({ page }) => {

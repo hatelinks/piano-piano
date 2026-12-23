@@ -15,8 +15,8 @@ export type Pose = Record<string, Point>;
 const MOVE_MS = 600;
 const ease = (t: number): number => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 
-/** Плавно ведёт точки к новой позе. При уменьшенном движении ставит сразу. */
-export function usePose<P extends Pose>(target: P): P {
+/** Плавно ведёт точки к новой позе, even: с одной скоростью. При уменьшенном движении ставит сразу. */
+export function usePose<P extends Pose>(target: P, { ms = MOVE_MS, even = false }: { ms?: number; even?: boolean } = {}): P {
   const still = useReducedMotion();
   const [shown, setShown] = useState(target);
   const current = useRef(target);
@@ -33,8 +33,8 @@ export function usePose<P extends Pose>(target: P): P {
     const start = performance.now();
     let id = 0;
     const move = (now: number) => {
-      const t = Math.min(1, Math.max(0, (now - start) / MOVE_MS));
-      const k = ease(t);
+      const t = Math.min(1, Math.max(0, (now - start) / ms));
+      const k = even ? t : ease(t);
       const next = Object.fromEntries(Object.entries(to).map(([name, [x, y]]) => {
         const [fx, fy] = from[name] ?? [x, y];
         return [name, [fx + (x - fx) * k, fy + (y - fy) * k]];
@@ -45,6 +45,6 @@ export function usePose<P extends Pose>(target: P): P {
     };
     id = requestAnimationFrame(move);
     return () => cancelAnimationFrame(id);
-  }, [key, still]);
+  }, [key, still, ms, even]);
   return still ? target : shown;
 }
