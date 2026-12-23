@@ -89,7 +89,7 @@ function Start({ input, onHome, onReady, onScreen }: { input: Input; onHome(): v
       <div className="actions">
         <button className="primary" onClick={() => void input.connect().then((ok) => ok && onReady())}>Подключить</button>
         <button className="ghost" onClick={onScreen}>Попробовать без клавиатуры</button>
-        <button className="ghost" onClick={onHome}>На главную</button>
+        <button className="ghost" onClick={onHome}>В меню</button>
       </div>
       <p className="muted">Chrome спросит разрешение на MIDI. Данные остаются на этом компьютере.</p>
     </main>
@@ -126,7 +126,7 @@ function Home({ input, onHome, range, tasks, results, onTask, onReport, onRange 
         {next >= 0 && <button className="primary" onClick={() => onTask(next)}>{results.length ? 'Продолжить задания' : 'Начать задания'}</button>}
         {results.length > 0 && <button onClick={onReport}>Отчёт</button>}
         {input.midi && <button className="ghost" onClick={onRange}>Указать диапазон заново</button>}
-        <button className="ghost" onClick={onHome}>На главную</button>
+        <button className="ghost" onClick={onHome}>В меню</button>
       </div>
     </main>
   );

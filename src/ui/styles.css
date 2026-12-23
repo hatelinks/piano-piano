@@ -79,7 +79,4 @@ button:disabled { opacity: .7; }
 .switch input { width: 22px; height: 22px; accent-color: var(--sun); }
 .banner { position: sticky; top: 0; z-index: 2; background: var(--sun); color: var(--dark); font-weight: 700; padding: .7rem 1rem; text-align: center; }
 .report { background: var(--bg2); border-radius: 16px; padding: 1rem; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
-.song-card { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; background: var(--bg2); border-radius: 24px; padding: 1.2rem 1.5rem; }
-.song-card > div { flex: 1 1 18rem; }
-.song-card button { min-height: 60px; padding: 0 2rem; font-size: 1.3rem; }
 .muted a { color: inherit; }

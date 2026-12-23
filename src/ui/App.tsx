@@ -1,55 +1,37 @@
-import { useState } from 'react';
-import { odeToJoy } from '../core/score/odeToJoy';
-import type { MidiProblem } from '../platform/midi';
+import type { Route } from '../core/nav';
+import { findSong } from '../core/score/songs';
 import { CheckApp } from './check/CheckApp';
 import { useInput, type Input } from './check/useInput';
+import { CoursesScreen } from './menu/CoursesScreen';
+import { Menu } from './menu/Menu';
+import { SettingsScreen } from './menu/SettingsScreen';
+import { SongsScreen } from './menu/SongsScreen';
+import { TrainingsScreen } from './menu/TrainingsScreen';
 import { SongGame } from './play/SongGame';
+import { useRoute } from './useRoute';
 
-type Screen = 'home' | 'play' | 'check';
-
+/** Ввод и звук одни на всё приложение: экраны получают input и сами их не создают. */
 export function App() {
   const input = useInput();
-  const [screen, setScreen] = useState<Screen>('home');
+  const [route, go] = useRoute();
   return (
     <>
       {input.lost && <div className="banner" role="alert">Клавиатура отключилась. Проверь кабель или Bluetooth. Когда она вернётся, продолжай играть.</div>}
-      {screen === 'home' && <Home input={input} onPlay={() => setScreen('play')} onCheck={() => setScreen('check')} />}
-      {screen === 'play' && <SongGame song={odeToJoy} input={input} onSongs={() => setScreen('home')} />}
-      {screen === 'check' && <CheckApp input={input} onHome={() => setScreen('home')} />}
+      <Screen route={route} go={go} input={input} />
     </>
   );
 }
 
-const HELP: Record<MidiProblem, string> = {
-  unsupported: 'Этот браузер не умеет MIDI. Открой страницу в Chrome на Mac.',
-  denied: 'Доступ к MIDI запрещён. Нажми на значок слева от адреса страницы и разреши «MIDI-устройства».',
-  failed: 'MIDI не включился. Подключи клавиатуру заново и перезапусти Chrome.',
-};
-
-/** Временная главная: каркас с тремя разделами появится на этапе 3. */
-function Home({ input, onPlay, onCheck }: { input: Input; onPlay(): void; onCheck(): void }) {
-  const devices = input.midi?.devices ?? [];
-  const play = async (): Promise<void> => {
-    if (!input.midi && !(await input.connect())) return;
-    onPlay();
-  };
+function Screen({ route, go, input }: { route: Route; go(to: Route): void; input: Input }) {
+  if (route.at === 'check') return <CheckApp input={input} onHome={() => go({ at: 'settings' })} />;
+  const song = route.at === 'song' ? findSong(route.id) : undefined;
+  if (song) return <SongGame key={song.id} song={song} input={input} onSongs={() => go({ at: 'songs' })} />;
   return (
-    <main className="list center">
-      <h1>Piano Piano</h1>
-      <section className="song-card">
-        <div>
-          <h2>{odeToJoy.title}</h2>
-          <p className="muted">{odeToJoy.author}, {odeToJoy.bars} тактов, простая</p>
-        </div>
-        <button className="primary" onClick={() => void play()}>Играть</button>
-      </section>
-      {devices.length > 0 && <p className="ok">✓ {input.midi?.active ?? devices.join(', ')}</p>}
-      {input.midi && !devices.length && <p>Клавиатура не найдена. Включи её и подключи кабелем или по Bluetooth. Без неё можно играть мышкой или пальцами на экране.</p>}
-      {input.problem && <div className="alert" role="alert"><p>{HELP[input.problem]}</p><button onClick={onPlay}>Играть на экране</button></div>}
-      {!input.midi && !input.problem && <p className="muted">Chrome спросит разрешение на MIDI. Данные остаются на этом компьютере.</p>}
-      <button className="ghost" onClick={onCheck}>Проверить клавиатуру</button>
-      <p className="muted">Не слышно нот? Проверь, что звук Mac не выводится на саму клавиатуру.</p>
-      <p className="muted"><small>Рояль: <a href="https://sfzinstruments.github.io/pianos/salamander/">Salamander Grand Piano</a>, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></small></p>
-    </main>
+    <Menu route={route}>
+      {route.at === 'courses' && <CoursesScreen />}
+      {route.at === 'trainings' && <TrainingsScreen />}
+      {(route.at === 'songs' || route.at === 'song') && <SongsScreen input={input} onPlay={(id) => go({ at: 'song', id })} />}
+      {route.at === 'settings' && <SettingsScreen input={input} onCheck={() => go({ at: 'check' })} />}
+    </Menu>
   );
 }
