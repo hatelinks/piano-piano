@@ -67,7 +67,7 @@ a.button.primary { background: var(--sun); border-color: var(--sun); color: var(
 .advice { font-size: 1rem; }
 
 .sheet { background: #fff; border-radius: 22px; padding: 1rem; display: grid; }
-.sheet svg { display: block; width: 100%; font-weight: 800; --p-ink: #1d1153; }
+.sheet svg { display: block; width: 100%; overflow: visible; font-weight: 800; --p-ink: #1d1153; }
 .sheet .note.app { color: var(--p-ink); }
 .sheet .bar-number { font-size: 22px; fill: #6b6485; }
 
