@@ -37,13 +37,13 @@ describe('слова на экране итога', () => {
     expect(describeBar({ bar: 1, missed: [note(60), note(64)], mistakes })).toBe('Нужна была Ре (D), прозвучала Ми (E), и ещё 2 ошибки');
   });
 
-  it('повтор медленнее на 20%, но не ниже 50%', () => {
-    expect([100, 80, 60, 50].map(repeatSpeed)).toEqual([80, 60, 50, 50]);
+  it('повтор медленнее, но не ниже нижней границы', () => {
+    expect([150, 100, 80, 60, 50].map(repeatSpeed)).toEqual([130, 80, 60, 50, 50]);
   });
 
   it('называет, как играли', () => {
-    expect(setupPhrase({ ...DEFAULTS, mode: 'tempo' }, null)).toBe('В темпе, правая рука, скорость 80%');
-    expect(setupPhrase({ ...DEFAULTS, hands: 'both' }, { from: 3, to: 4 })).toBe('Жду тебя, обе руки, такты 3–4');
-    expect(setupPhrase({ ...DEFAULTS, hands: 'left' }, { from: 3, to: 3 })).toBe('Жду тебя, левая рука, такт 3');
+    expect(setupPhrase({ ...DEFAULTS, mode: 'tempo' }, null, 100)).toBe('В темпе, правая рука, 80 ударов в минуту');
+    expect(setupPhrase({ ...DEFAULTS, hands: 'both' }, { from: 3, to: 4 }, 100)).toBe('Жду тебя, обе руки, такты 3–4');
+    expect(setupPhrase({ ...DEFAULTS, hands: 'left' }, { from: 3, to: 3 }, 100)).toBe('Жду тебя, левая рука, такт 3');
   });
 });

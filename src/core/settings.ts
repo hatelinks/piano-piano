@@ -10,7 +10,12 @@ export interface StoredSettings {
   songs: Record<string, OwnSettings>;
 }
 
+/** Границы темпа в процентах от темпа песни. */
 export const MIN_SPEED = 50;
+export const MAX_SPEED = 150;
+/** Проценты хранятся, потому что общий темп подходит песням с разным темпом. На экране удары в минуту. */
+export const bpmOf = (speed: number, songBpm: number): number => Math.round((songBpm * speed) / 100);
+export const speedOf = (bpm: number, songBpm: number): number => (bpm / songBpm) * 100;
 export const EMPTY: Readonly<StoredSettings> = { common: DEFAULT_SETTINGS, volumes: DEFAULT_VOLUMES, songs: {} };
 
 type Readers<T> = { [K in keyof T]: (x: unknown) => T[K] | undefined };
@@ -24,7 +29,7 @@ const SETTINGS: Readers<PlaySettings> = {
   mode: oneOf('wait', 'tempo'),
   view: oneOf('staff', 'falling'),
   hands: oneOf('right', 'left', 'both'),
-  speed: within(MIN_SPEED, 100),
+  speed: within(MIN_SPEED, MAX_SPEED),
   strictness: oneOf('soft', 'normal', 'strict'),
   names: (x) => (typeof x === 'boolean' ? x : undefined),
 };
