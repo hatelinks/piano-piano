@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { routeHash, tabOf, TABS, type Route, type Tab } from '../../core/nav';
+import { ExportReminder } from '../progress/ExportReminder';
 import './menu.css';
 
 const TITLES: Record<Tab, string> = { courses: 'Курсы', trainings: 'Тренировки', songs: 'Песни', settings: 'Настройки' };
@@ -23,7 +24,7 @@ export function Menu({ route, children }: { route: Route; children: ReactNode })
           </a>
         ))}
       </nav>
-      <main key={current} className="menu-page">{children}</main>
+      <main key={routeHash(route)} className="menu-page"><ExportReminder />{children}</main>
     </div>
   );
 }

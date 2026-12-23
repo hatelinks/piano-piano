@@ -24,7 +24,7 @@ export interface SongViewProps {
 /** Сдвиг группы для доли beat. */
 export const staffShift = (beat: number): string => `translate(${-beat * BEAT_W} 0)`;
 
-const LINES = [TREBLE_TOP, BASS_TOP].flatMap((top) => [0, 20, 40, 60, 80].map((d) => top + d));
+export const LINES = [TREBLE_TOP, BASS_TOP].flatMap((top) => [0, 20, 40, 60, 80].map((d) => top + d));
 
 export const StaffView = memo(function StaffView({ song, range, states, target, names, wrong, moving }: SongViewProps) {
   const { ref, aspect } = useAspect<SVGSVGElement>();
@@ -50,15 +50,24 @@ export const StaffView = memo(function StaffView({ song, range, states, target, 
           </g>
         )}
       </g>
+      <StaffHead beatsPerBar={song.beatsPerBar} />
+    </svg>
+  );
+});
+
+/** Ключи и размер. Без beatsPerBar только ключи. */
+export function StaffHead({ beatsPerBar }: { beatsPerBar?: number }) {
+  return (
+    <>
       <rect className="paper" width={HEAD_W} height={HEIGHT} />
       {LINES.map((y) => <line key={y} className="staff-line" x1={24} x2={HEAD_W} y1={y} y2={y} />)}
       <line className="bar-line" x1={25} x2={25} y1={TREBLE_TOP} y2={BASS_TOP + 80} />
       <path className="ink" d={TREBLE} transform={`translate(40 ${TREBLE_TOP + 72}) scale(.08 -.08)`} />
       <path className="ink" d={BASS} transform={`translate(40 ${BASS_TOP + 72}) scale(.08 -.08)`} />
-      {[TREBLE_TOP, BASS_TOP].map((top) => [0, 40].map((d) => <text key={top + d} className="meter-digit" x={160} y={top + d + 37} textAnchor="middle">{d ? 4 : song.beatsPerBar}</text>))}
-    </svg>
+      {beatsPerBar && [TREBLE_TOP, BASS_TOP].map((top) => [0, 40].map((d) => <text key={top + d} className="meter-digit" x={160} y={top + d + 37} textAnchor="middle">{d ? 4 : beatsPerBar}</text>))}
+    </>
   );
-});
+}
 
 const TIMING = { early: 'рано', onTime: '', late: 'поздно' } as const;
 
@@ -70,7 +79,7 @@ export function look(note: ScoreNote, state: NoteState | undefined, now: boolean
   return { cls: now ? 'now' : 'next', sign: String(note.finger), word: '' };
 }
 
-function Note({ note, state, now, names }: { note: ScoreNote; state: NoteState | undefined; now: boolean; names: boolean }) {
+export function Note({ note, state, now, names }: { note: ScoreNote; state: NoteState | undefined; now: boolean; names: boolean }) {
   const { y, ledgers, stemUp, sharp } = placeNote(note);
   const { cls, sign, word } = look(note, state, now);
   const open = note.beats >= 2;

@@ -6,6 +6,8 @@ export type Difficulty = 'easy' | 'medium' | 'hard';
 export interface SongEntry {
   song: Song;
   difficulty: Difficulty;
+  /** Вместо замка: с чего начать. */
+  advice: string;
 }
 
 export interface Shelf {
@@ -16,7 +18,7 @@ export interface Shelf {
 
 /** Полки раздела «Песни». Пустые не заводим. */
 export const SHELVES: readonly Shelf[] = [
-  { id: 'basics', title: 'Основы', songs: [{ song: odeToJoy, difficulty: 'easy' }] },
+  { id: 'basics', title: 'Основы', songs: [{ song: odeToJoy, difficulty: 'easy', advice: 'Начни с правой руки: в ней всего пять нот' }] },
 ];
 
 export const findSong = (id: string): Song | undefined => SHELVES.flatMap((s) => s.songs).find((e) => e.song.id === id)?.song;

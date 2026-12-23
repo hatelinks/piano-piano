@@ -33,6 +33,9 @@ test('«Жду тебя»: песня от начала до трёх звёзд
   await expect(page.getByRole('img', { name: 'Три звезды из трёх' })).toBeVisible();
   await expect(page.getByText('100%')).toBeVisible();
   await page.screenshot({ path: 'test-results/play-result.png' });
+  await page.getByRole('button', { name: 'К песням' }).click();
+  await expect(page.locator('.cover-card').getByRole('img', { name: 'Три звезды из трёх' })).toBeVisible();
+  await expect(page.getByText('Звёзд 3 из 3')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

@@ -28,10 +28,48 @@
 .level.hard { color: #ffc2cf; }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 1rem; }
-.tiles li { min-height: 120px; padding: 1.1rem 1.25rem; border-radius: 22px; background: var(--bg2); display: grid; align-content: center; gap: .3rem; }
+.tiles li { min-height: 150px; padding: 1.1rem 1.25rem; border-radius: 22px; background: var(--bg2); display: grid; align-content: center; gap: .3rem; }
 .tiles h2 { font-size: 1.3rem; }
-.tiles p { color: var(--soft); }
-.panel { max-width: 46rem; padding: 1.25rem 1.5rem; border-radius: 22px; background: var(--bg2); display: grid; gap: .75rem; }
+.tiles svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* DataPanel кладёт свои разделы рядом с нашими. */
+.menu-page .data-panel { gap: 1.25rem; }
+.panel, .menu-page .data-panel section { max-width: 46rem; padding: 1.25rem 1.5rem; border-radius: 22px; background: var(--bg2); display: grid; gap: .75rem; }
+
+.section-head { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.25rem; font-weight: 700; }
+.section-bar { display: flex; width: 140px; height: 10px; border-radius: 5px; background: #2f1a96; overflow: hidden; }
+.section-bar .passed { background: var(--good); }
+.section-bar .skipped { background: repeating-linear-gradient(45deg, #b9aef0 0 4px, #6b5bc0 4px 8px); }
+
+.circles { display: flex; gap: 1.5rem; overflow-x: auto; margin: -8px !important; padding: 8px !important; }
+.circles li { flex: none; }
+.circle { width: 150px; display: grid; justify-items: center; gap: .4rem; text-decoration: none; border-radius: 24px; }
+.circle:focus-visible, .back:focus-visible, a.button:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.disc { position: relative; width: 140px; height: 140px; padding: 16px; display: grid; place-items: center; text-align: center; border-radius: 50%; background: #fff; color: var(--dark); font-size: 1.05rem; font-weight: 800; line-height: 1.15; box-shadow: 0 0 0 5px var(--bg), 0 0 0 10px var(--line); margin: 10px; }
+.circle.song .disc { background: var(--sun); }
+.circle.next .disc { box-shadow: 0 0 0 5px var(--bg), 0 0 0 12px var(--sun); }
+.circle.passed .disc { box-shadow: 0 0 0 5px var(--bg), 0 0 0 10px var(--good); }
+.circle.skipped .disc { background: #cfc6f7; }
+.kind { position: absolute; right: -4px; bottom: -2px; width: 42px; height: 42px; padding: 8px; border-radius: 50%; background: var(--dark); color: #fff; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.kind .fill { fill: currentColor; }
+.circle small { min-height: 1.4rem; font-size: 1rem; font-weight: 700; color: #fff; }
+
+.back { justify-self: start; align-self: start; font-weight: 700; padding: .5rem 0; }
+a.button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.25rem; border-radius: 999px; border: 2px solid var(--line); background: var(--card); font-weight: 700; text-decoration: none; }
+a.button.primary { background: var(--sun); border-color: var(--sun); color: var(--dark); }
+.mark.passed { color: var(--good); }
+.mark.skipped { color: var(--soft); }
+
+.choice { align-self: start; display: flex; gap: 6px; padding: 5px; border-radius: 28px; background: #2f1a96; }
+.choice button { border: 0; background: transparent; min-height: 46px; padding: 0 1.4rem; font-weight: 800; }
+.choice button[aria-pressed='true'] { background: #fff; color: var(--dark); }
+.stars { font-size: 1.5rem; line-height: 1.2; letter-spacing: .1em; color: var(--soft); }
+.stars .on { color: var(--sun); }
+.advice { font-size: 1rem; }
+
+.sheet { background: #fff; border-radius: 22px; padding: 1rem; display: grid; }
+.sheet svg { display: block; width: 100%; font-weight: 800; --p-ink: #1d1153; }
+.sheet .note.app { color: var(--p-ink); }
+.sheet .bar-number { font-size: 22px; fill: #6b6485; }
 
 @media (max-width: 640px) {
   .menu { grid-template-columns: minmax(0, 1fr); padding-bottom: calc(72px + env(safe-area-inset-bottom)); }

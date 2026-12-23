@@ -3,13 +3,15 @@ import { parseRoute, routeHash, START, TABS, tabOf, type Route } from '../src/co
 import { findSong, SHELVES } from '../src/core/score/songs';
 
 describe('адреса экранов', () => {
-  const routes: Route[] = [...TABS.map((at) => ({ at })), { at: 'check' }, { at: 'song', id: 'ode-to-joy' }, { at: 'song', id: 'моя песня/1' }];
+  const routes: Route[] = [...TABS.map((at) => ({ at })), { at: 'check' }, { at: 'song', id: 'ode-to-joy' }, { at: 'song', id: 'моя песня/1' }, { at: 'sheet', id: 'ode-to-joy' }, { at: 'lesson', id: 'first-posture' }];
   it.each(routes)('туда и обратно: $at', (r) => expect(parseRoute(routeHash(r))).toEqual(r));
 
-  it.each(['', '#', '#/', '#/нет', '#/courses/1/2/3', '#/check/1', '#/songs/%E0%A4%A'])('незнакомый адрес «%s» ведёт в начало', (h) => expect(parseRoute(h)).toEqual(START));
+  it.each(['', '#', '#/', '#/нет', '#/courses/1/2/3', '#/check/1', '#/songs/', '#/songs/x/y', '#/courses/x/notes', '#/songs/%E0%A4%A'])('незнакомый адрес «%s» ведёт в начало', (h) => expect(parseRoute(h)).toEqual(START));
 
   it('песня подсвечивает «Песни», проверка клавиатуры «Настройки»', () => {
     expect(tabOf({ at: 'song', id: 'x' })).toBe('songs');
+    expect(tabOf({ at: 'sheet', id: 'x' })).toBe('songs');
+    expect(tabOf({ at: 'lesson', id: 'x' })).toBe('courses');
     expect(tabOf({ at: 'check' })).toBe('settings');
   });
 });
