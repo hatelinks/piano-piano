@@ -15,9 +15,9 @@ describe('«Жду тебя»', () => {
       const v = new StepJudge([need]).accept(on(play));
       return v.state === 'wrong' ? [v.mistake.kind, explain(v.mistake)] : [];
     };
-    expect(wrong(65, 67)).toEqual(['neighbour', 'Нужна Фа, ты нажал Соль']);
-    expect(wrong(60, 72)).toEqual(['octave', 'Нужна До октавой ниже']);
-    expect(wrong(60, 48)).toEqual(['octave', 'Нужна До октавой выше']);
+    expect(wrong(65, 67)).toEqual(['neighbour', 'Нужна Фа (F), ты нажал Соль (G)']);
+    expect(wrong(60, 72)).toEqual(['octave', 'Нужна До (C) октавой ниже']);
+    expect(wrong(60, 48)).toEqual(['octave', 'Нужна До (C) октавой выше']);
     expect(wrong(60, 67)[0]).toBe('other');
   });
   it('после ошибки верная нота всё равно засчитывается', () => {

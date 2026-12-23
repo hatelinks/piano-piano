@@ -9,11 +9,11 @@ interface Props {
   marks: ReadonlyMap<number, KeyMark>;
   /** Клавиши левой руки красим иначе. */
   left?: ReadonlySet<number>;
-  /** Если заданы, на клавиатуре можно играть пальцами, в том числе несколькими сразу. */
   /** Подписать все белые клавиши: «До» и «C». */
   names?: boolean;
   /** Номер пальца на клавише. */
   fingers?: ReadonlyMap<number, number>;
+  /** Если заданы, на клавиатуре можно играть пальцами, в том числе несколькими сразу. */
   onPress?(midi: number): void;
   onRelease?(midi: number): void;
 }
@@ -57,17 +57,13 @@ export function Keyboard({ from, to, marks, left, names, fingers, onPress, onRel
         <g key={k.midi} className={cls(k.midi, false)} data-midi={k.midi} {...touch(k.midi)}>
           <rect x={k.x + 1} y={0} width={W - 2} height={H - 2} rx={5} />
           <Badge x={k.x + W / 2} y={94} mark={marks.get(k.midi)} finger={fingers?.get(k.midi)} />
-          {names && (
+          {(names || marks.has(k.midi)) && (
             <text x={k.x + W / 2} y={H - 22} textAnchor="middle">
               {nameRu(k.midi)}
               <tspan className="latin" x={k.x + W / 2} dy={12}>{nameEn(k.midi)}</tspan>
             </text>
           )}
-          {!names && (k.midi % 12 === 0 || marks.has(k.midi)) && (
-            <text x={k.x + W / 2} y={H - 14} textAnchor="middle">
-              {k.midi % 12 === 0 && !marks.has(k.midi) ? nameShort(k.midi) : nameRu(k.midi)}
-            </text>
-          )}
+          {!names && !marks.has(k.midi) && k.midi % 12 === 0 && <text x={k.x + W / 2} y={H - 14} textAnchor="middle">{nameShort(k.midi)}</text>}
         </g>
       ))}
       {placed.filter((k) => k.black).map((k) => (

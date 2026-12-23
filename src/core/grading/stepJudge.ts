@@ -1,4 +1,4 @@
-import { nameRu } from '../pitch';
+import { nameBoth } from '../pitch';
 import type { NoteEvent } from '../input/types';
 
 export type MistakeKind = 'octave' | 'neighbour' | 'other';
@@ -70,8 +70,8 @@ export const kindOf = (played: number, needed: number): MistakeKind => {
   return d > 0 && d % 12 === 0 ? 'octave' : d <= 2 ? 'neighbour' : 'other';
 };
 
-/** «Нужна Фа, ты нажал Соль» */
+/** «Нужна Фа (F), ты нажал Соль (G)» */
 export function explain({ played, needed, kind }: Mistake): string {
-  if (kind === 'octave') return `Нужна ${nameRu(needed)} октавой ${played > needed ? 'ниже' : 'выше'}`;
-  return `Нужна ${nameRu(needed)}, ты нажал ${nameRu(played)}`;
+  if (kind === 'octave') return `Нужна ${nameBoth(needed)} октавой ${played > needed ? 'ниже' : 'выше'}`;
+  return `Нужна ${nameBoth(needed)}, ты нажал ${nameBoth(played)}`;
 }
