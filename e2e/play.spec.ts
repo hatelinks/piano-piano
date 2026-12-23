@@ -86,8 +86,11 @@ test('фрагмент идёт по кругу', async ({ page }) => {
   await dialog.screenshot({ path: 'test-results/play-pause.png' });
   await page.getByRole('button', { name: 'Начать' }).click();
   const first = (await page.locator('[data-state="now"]').getAttribute('data-id'))!;
-  for (let i = 0; i < 40 && !(await page.getByText('круг 2').isVisible()); i++) {
-    for (const k of await now(page)) await tap(page, k);
+  for (let i = 0; i < 40; i++) {
+    // Сначала ноты, потом круг: иначе новый круг может начаться между проверкой и нажатием, и робот сыграет в нём первую ноту.
+    const keys = await now(page);
+    if (await page.getByText('круг 2').isVisible()) break;
+    for (const k of keys) await tap(page, k);
     await page.waitForTimeout(150);
   }
   await expect(page.getByText('круг 2')).toBeVisible();
