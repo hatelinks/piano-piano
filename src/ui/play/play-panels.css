@@ -1,0 +1,50 @@
+.play-pause, .play-result { font-weight: 700; font-size: 1.125rem; }
+.play-pause { width: min(1040px, calc(100vw - 2rem)); max-width: none; max-height: calc(100dvh - 1.5rem); overflow: auto; border: 0; border-radius: 28px; padding: 1.75rem 2.25rem; color: var(--ink); background: var(--bg); }
+.play-pause::backdrop { background: rgb(29 17 83 / .78); }
+.play-pause header, .play-result header { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; align-items: center; justify-content: space-between; }
+.play-pause h1 { font-size: 2rem; font-weight: 900; }
+.play-pause header p, .play-result header p { color: var(--soft); }
+.play-pause footer, .play-result footer { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.play-pause footer button, .play-result footer button { min-height: 52px; padding: 0 1.4rem; font-weight: 800; }
+.play-pause footer .play-main, .play-result footer .play-main { min-height: 60px; padding: 0 2rem; font-size: 1.375rem; }
+.play-link { border: 0; background: none; color: var(--sun); padding: .6rem .25rem; text-decoration: underline; font-weight: 800; }
+
+.play-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.25rem 2.5rem; margin: 1.5rem 0; }
+.play-label { font-weight: 800; margin-bottom: .5rem; }
+.play-choice { display: flex; gap: 6px; padding: 5px; border-radius: 28px; background: #2f1a96; }
+.play-choice button { flex: 1; min-height: 46px; padding: 0 .5rem; border: 0; border-radius: 23px; background: transparent; font-weight: 800; white-space: nowrap; }
+.play-choice button[aria-pressed='true'] { background: #fff; color: var(--dark); }
+.play-range { display: flex; gap: 1.25rem; margin-top: .6rem; }
+.play-range label { display: flex; gap: .6rem; align-items: center; }
+.play-range select { font: inherit; min-height: 44px; min-width: 4.5rem; padding: 0 .6rem; border-radius: 14px; border: 2px solid var(--line); background: var(--card); color: var(--ink); }
+.play-range select:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.play-slider { display: block; font-weight: 800; }
+.play-slider > span { display: flex; justify-content: space-between; }
+.play-slider input { width: 100%; height: 32px; margin: 4px 0 0; accent-color: var(--sun); }
+
+
+.play-result { min-height: 100dvh; max-width: 1280px; margin: 0 auto; padding: clamp(1.25rem, 5vh, 3rem) clamp(1.25rem, 5vw, 4.5rem); display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
+.play-result h1 { font-size: clamp(1.75rem, 4vw, 2.75rem); font-weight: 900; }
+.play-stars { display: flex; gap: 10px; }
+.play-stars svg { width: clamp(56px, 8vw, 92px); fill: none; stroke: var(--sun); stroke-width: 1.6; stroke-linejoin: round; }
+.play-stars svg.on { fill: var(--sun); }
+.play-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.5rem; }
+.play-stats > div { display: grid; }
+.play-stats strong { font-size: 3.25rem; line-height: 1.1; font-weight: 900; }
+.play-stats span { font-size: 1.25rem; font-weight: 800; }
+.play-stats small { font-size: 1.125rem; }
+.play-result h2 { font-size: 1.5rem; font-weight: 900; margin-bottom: .75rem; }
+.play-result ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.play-result li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.1rem; padding: .9rem 1.1rem .9rem 1.5rem; border-radius: 22px; background: #2f1a96; }
+.play-result li strong { font-size: 1.5rem; font-weight: 900; }
+.play-result li p { color: var(--soft); }
+.play-result li button { min-height: 52px; padding: 0 1.5rem; border: 0; background: #fff; color: var(--dark); font-weight: 800; }
+
+/* Узкий экран: длинные подписи переносятся, а не растягивают окно. */
+.play-fields > * { min-width: 0; }
+@media (max-width: 600px) {
+  .play-pause { padding: 1.25rem 1rem; }
+  .play-choice { gap: 2px; padding: 4px; }
+  .play-choice button { min-width: 0; padding: 0 .25rem; font-size: 1rem; line-height: 1.1; white-space: normal; }
+  .play-range { flex-wrap: wrap; }
+}

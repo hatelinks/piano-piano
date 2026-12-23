@@ -7,6 +7,7 @@ const OCTAVES = [
 
 export const isBlack = (midi: number): boolean => [1, 3, 6, 8, 10].includes(midi % 12);
 export const nameRu = (midi: number): string => RU[midi % 12]!;
+export const nameEn = (midi: number): string => EN[midi % 12]!;
 /** «До (C)» */
 export const nameBoth = (midi: number): string => `${RU[midi % 12]} (${EN[midi % 12]})`;
 /** «C4» */

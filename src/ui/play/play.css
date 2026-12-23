@@ -1,0 +1,88 @@
+.play { --p-right: #0f6fd0; --p-left: #c65400; --p-good: #08794a; --p-bad: #c4183f; --p-missed: #6b6485; --p-ink: #1d1153; position: relative; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+.play > header { flex: none; display: flex; align-items: center; gap: 1.2rem; min-height: 76px; padding: 0 max(1.4rem, env(safe-area-inset-right)) 0 max(1.4rem, env(safe-area-inset-left)); font-weight: 800; white-space: nowrap; }
+.play .pause { flex: none; width: 52px; height: 52px; padding: 0; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--sun); border: 0; }
+.play .pause i { width: 6px; height: 20px; border-radius: 3px; background: var(--dark); }
+.play > header h1 { font-size: 1.5rem; font-weight: 900; line-height: 1.2; }
+.play .title small { font-size: 1rem; font-weight: 700; }
+.song-progress { flex: 1; min-width: 2rem; height: 12px; border-radius: 6px; background: #2f1a96; overflow: hidden; }
+.song-progress div { width: 0; height: 100%; border-radius: 6px; background: var(--sun); }
+.play .bar-count { font-variant-numeric: tabular-nums; }
+.play .speed { background: #2f1a96; border-radius: 22px; padding: .6rem 1.1rem; }
+.strip { flex: none; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 1rem; font-size: 1.25rem; font-weight: 700; color: var(--p-ink); background: #d6ecff; }
+.strip strong { font-size: 1.9rem; font-weight: 900; line-height: 1.1; }
+.strip .icon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem; font-weight: 900; color: #fff; background: var(--p-right); }
+.strip.good { background: #c9f7dd; }
+.strip.good .icon { background: var(--p-good); }
+.strip.bad { background: #ffd3dc; }
+.strip.bad .icon { background: var(--p-bad); }
+.strip.late { background: #e4e0f0; }
+.strip.late .icon { background: var(--p-missed); }
+.song-stage { position: relative; flex: 1; min-height: 0; }
+.song-view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; font-weight: 800; }
+.song-view.staff { background: #fff; }
+.count-in { position: absolute; inset: 0; display: grid; place-items: center; font-size: min(30vh, 14rem); font-weight: 900; line-height: 1; color: var(--p-right); -webkit-text-stroke: 12px #fff; paint-order: stroke; pointer-events: none; }
+.play .keyboard { flex: none; width: 100%; height: auto; max-height: 38vh; background: var(--dark); display: block; }
+
+.staff .now-line { fill: #ffedb8; }
+.staff .paper { fill: #fff; }
+.staff-line { stroke: #7b7494; stroke-width: 2; }
+.bar-line { stroke: #7b7494; stroke-width: 3; }
+.bar-line.last { stroke: var(--p-ink); stroke-width: 7; }
+.staff .ink, .meter-digit { fill: var(--p-ink); }
+.meter-digit { font-size: 50px; font-weight: 900; }
+.note { color: var(--p-ink); }
+.note.app { color: #8b85a3; }
+.note.now { color: var(--p-right); }
+.note.now.left { color: var(--p-left); }
+.note.hit { color: var(--p-good); }
+.note.fixed { color: #8a5a00; }
+.note.missed { color: var(--p-missed); }
+.note .head, .note .dot, .note text { fill: currentColor; }
+.note .head.open { fill: #fff; stroke: currentColor; stroke-width: 5; }
+.note .stem, .note .flag { stroke: currentColor; stroke-width: 4; fill: none; }
+.note .flag { stroke-width: 6; }
+.note .ledger { stroke: var(--p-ink); stroke-width: 3; }
+.note .sign { font-size: 26px; font-weight: 900; }
+.note .name { font-size: 20px; }
+.note .sharp { font-size: 34px; }
+.wrong-note circle { fill: var(--p-bad); }
+.wrong-note text { fill: #fff; font-size: 20px; font-weight: 900; }
+
+.song-view.falling { background: var(--dark); }
+.lane { stroke: #3d2b8f; stroke-width: 1.5; }
+.hit-line { stroke: var(--sun); stroke-width: 3; }
+.block rect { fill: #5aaef0; }
+.block.left rect { fill: #ffa552; }
+.block.app rect { fill: #7c70b8; }
+.block.now rect { fill: #a9dcff; }
+.block.now.left rect { fill: #ffd0a1; }
+.block.hit rect { fill: #7df0b1; }
+.block.fixed rect { fill: #ffe08a; }
+.block.missed rect { fill: #a59fc0; }
+.block text { fill: var(--dark); font-size: 17px; font-weight: 900; }
+
+.play .key text { fill: var(--dark); font-size: 11.5px; font-weight: 800; }
+.play .key .latin { font-size: 9.5px; font-weight: 700; }
+.play .key.now rect { fill: #8fd0ff; }
+.play .key.now.left rect { fill: #ffc48f; }
+.play .key.bad rect { fill: #ff9bb0; }
+.play .badge circle { fill: var(--p-right); }
+.play .left .badge circle { fill: var(--p-left); }
+.play .bad .badge circle { fill: var(--p-bad); }
+.play .key .badge text { fill: #fff; font-size: 15px; font-weight: 900; }
+
+@media (max-width: 1100px) {
+  .play .view { font-size: 0; }
+  .play .view::after { content: 'Вид'; font-size: 1rem; }
+}
+@media (max-height: 560px) {
+  .play > header { min-height: 48px; gap: .7rem; font-size: .85rem; }
+  .play .pause { width: 40px; height: 40px; min-height: 40px; }
+  .play > header h1 { font-size: 1.05rem; }
+  .play .title small { font-size: .75rem; }
+  .strip { min-height: 38px; font-size: .9rem; }
+  .strip strong { font-size: 1.2rem; }
+  .strip .icon { width: 28px; height: 28px; font-size: 1rem; }
+}
+
+.result-over { position: absolute; inset: 0; z-index: 1; overflow: auto; background: var(--bg); }

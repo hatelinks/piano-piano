@@ -1,32 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
+import { fakeMidi, plug, send, tap } from './midi';
 
-/** Подставная MIDI-клавиатура: тот же интерфейс, что у браузера. */
-async function fakeMidi(page: Page, clock: 'usb' | 'bluetooth' = 'usb'): Promise<void> {
-  await page.addInitScript((kind) => {
-    let sent = 0;
-    const input: Record<string, unknown> = { id: 'usb', name: 'SMK-37 Pro', state: 'connected', onmidimessage: null };
-    const inputs = new Map([['usb', input]]);
-    const access = { inputs, outputs: new Map(), onstatechange: null as null | (() => void) };
-    Object.assign(navigator, { requestMIDIAccess: async () => access });
-    Object.assign(window, {
-      send: (...data: number[]) => (input.onmidimessage as (e: unknown) => void)?.({ data: Uint8Array.from(data), timeStamp: performance.now() - (kind === 'bluetooth' ? 15000 + (sent++ % 5) * 4000 : 0) }),
-      plug: (on: boolean) => {
-        input.state = on ? 'connected' : 'disconnected';
-        access.onstatechange?.();
-      },
-    });
-  }, clock);
-}
-const send = (page: Page, ...data: number[]) => page.evaluate((d) => (window as unknown as { send(...x: number[]): void }).send(...d), data);
-const plug = (page: Page, on: boolean) => page.evaluate((x) => (window as unknown as { plug(x: boolean): void }).plug(x), on);
-const tap = async (page: Page, midi: number) => {
-  await send(page, 0x90, midi, 90);
-  await send(page, 0x80, midi, 0);
-};
 const lit = (page: Page) => page.locator('.key.now').evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-midi'))));
 
-async function connect(page: Page): Promise<void> {
+async function openCheck(page: Page): Promise<void> {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Проверить клавиатуру' }).click();
+}
+async function connect(page: Page): Promise<void> {
+  await openCheck(page);
   await page.getByRole('button', { name: 'Подключить' }).click();
   await expect(page.getByText('Нажми самую левую')).toBeVisible();
   await tap(page, 48);
@@ -86,13 +68,13 @@ test('отключение клавиатуры видно, после возв�
 
 test('браузер без MIDI получает понятный совет', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'requestMIDIAccess', { value: undefined }));
-  await page.goto('/');
+  await openCheck(page);
   await page.getByRole('button', { name: 'Подключить' }).click();
   await expect(page.getByRole('alert')).toContainText('Открой страницу в Chrome');
 });
 
 test('экранная клавиатура: два касания сразу дают аккорд', async ({ page }) => {
-  await page.goto('/');
+  await openCheck(page);
   await page.getByRole('button', { name: 'Попробовать без клавиатуры' }).click();
   await page.getByRole('button', { name: 'Аккорды' }).click();
   const [a, b] = await lit(page);
