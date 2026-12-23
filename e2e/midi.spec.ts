@@ -123,9 +123,9 @@ test('Bluetooth с неверными метками времени: задер�
   expect(Number(/обычно (\d+) мс/.exec(report)![1])).toBeLessThan(100);
 });
 
-test('нажатая клавиша звучит', async ({ page }) => {
+/** Слушает то, что страница отдаёт в колонки: window.peak() даёт громкость сейчас. */
+async function hear(page: Page): Promise<() => Promise<number>> {
   await page.addInitScript(() => {
-    // Слушаем то, что страница отдаёт в колонки.
     const connect = AudioNode.prototype.connect as (this: AudioNode, to: AudioNode) => AudioNode;
     AudioNode.prototype.connect = function (this: AudioNode, to: AudioNode) {
       if (to instanceof AudioDestinationNode) {
@@ -140,9 +140,28 @@ test('нажатая клавиша звучит', async ({ page }) => {
       return connect.call(this, to);
     } as typeof AudioNode.prototype.connect;
   });
+  return () => page.evaluate(() => (window as unknown as { peak(): number }).peak());
+}
+
+test('нажатая клавиша звучит роялем и замолкает, когда её отпустили', async ({ page }) => {
+  const peak = await hear(page);
+  const samples: string[] = [];
+  page.on('requestfinished', (r) => { if (r.url().includes('/piano/')) samples.push(r.url()); });
+  await fakeMidi(page);
+  await connect(page);
+  await expect.poll(() => samples.length).toBe(66);
+  expect(samples.every((url) => url.startsWith('http://localhost:4173/'))).toBe(true);
+  await send(page, 0x90, 60, 55);
+  await expect.poll(peak).toBeGreaterThan(0.03);
+  await send(page, 0x80, 60, 0);
+  await expect.poll(peak).toBeLessThan(0.001);
+});
+
+test('записи рояля не загрузились: клавиша всё равно звучит', async ({ page }) => {
+  const peak = await hear(page);
+  await page.route('**/piano/**', (route) => route.abort());
   await fakeMidi(page);
   await connect(page);
   await send(page, 0x90, 60, 55);
-  await expect.poll(() => page.evaluate(() => (window as unknown as { peak(): number }).peak())).toBeGreaterThan(0.05);
-  await send(page, 0x80, 60, 0);
+  await expect.poll(peak).toBeGreaterThan(0.03);
 });
