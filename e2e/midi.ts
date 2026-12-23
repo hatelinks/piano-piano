@@ -53,8 +53,14 @@ export const midiAllowed = (page: Page) => page.addInitScript(() => {
 /** Сколько раз клавиша рояля начинала звучать: window.starts. */
 export async function countStarts(page: Page): Promise<() => Promise<number>> {
   await page.addInitScript(() => {
-    const w = window as unknown as { starts: number };
+    const w = window as unknown as { starts: number; audio?: AudioContext };
     w.starts = 0;
+    window.AudioContext = class extends AudioContext {
+      constructor(options?: AudioContextOptions) {
+        super(options);
+        w.audio = this;
+      }
+    };
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
       w.starts++;
@@ -63,3 +69,6 @@ export async function countStarts(page: Page): Promise<() => Promise<number>> {
   });
   return () => page.evaluate(() => (window as unknown as { starts: number }).starts);
 }
+
+/** Браузер включил звук. До этого слишком короткое нажатие по замыслу не звучит. Нужен countStarts. */
+export const awake = (page: Page) => page.waitForFunction(() => (window as unknown as { audio?: AudioContext }).audio?.state === 'running');
