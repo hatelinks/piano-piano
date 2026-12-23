@@ -1,0 +1,44 @@
+.menu { min-height: 100dvh; display: grid; grid-template-columns: auto minmax(0, 1fr); }
+.menu-nav { position: sticky; top: 0; height: 100dvh; width: calc(124px + env(safe-area-inset-left)); padding: 1rem 0 1rem env(safe-area-inset-left); display: flex; flex-direction: column; gap: .5rem; background: var(--bg2); overflow: auto; }
+.menu-nav a { display: grid; justify-items: center; align-content: center; gap: .3rem; min-height: 84px; font-size: 1rem; font-weight: 800; color: var(--soft); text-decoration: none; border-left: 5px solid transparent; border-right: 5px solid transparent; }
+.menu-nav a[aria-current] { color: #fff; background: var(--card); border-left-color: var(--sun); }
+.menu-nav a:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
+.menu-nav a:last-child { margin-top: auto; }
+.menu-nav svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.menu-page { min-width: 0; padding: 1.75rem max(2rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) 2rem; display: flex; flex-direction: column; gap: 1.25rem; font-size: 1.125rem; }
+.menu-page h1 { font-size: 2.25rem; font-weight: 900; line-height: 1.15; }
+.menu-page h2 { font-size: 1.5rem; font-weight: 800; margin: 0; }
+.menu-page a { color: inherit; }
+.menu-page ul { list-style: none; margin: 0; padding: 0; }
+
+.shelf { display: grid; gap: .9rem; }
+/* Поля нужны, чтобы рамка фокуса не обрезалась прокруткой. */
+.shelf-row { display: flex; gap: 1.1rem; overflow-x: auto; margin: -6px !important; padding: 6px !important; }
+.shelf-row > li { flex: none; }
+.cover-card { width: 250px; border-radius: 22px; overflow: hidden; background: var(--bg2); }
+.cover { display: block; width: 100%; height: 135px; background: var(--sun); fill: var(--dark); }
+.cover-lines { fill: none; stroke: #b07a00; stroke-width: 2; }
+.cover-text { padding: .9rem 1.1rem 1.1rem; display: grid; gap: .25rem; }
+.cover-text h3 { margin: 0; font-size: 1.3rem; font-weight: 800; line-height: 1.2; }
+.cover-text .primary { min-height: 54px; margin-top: .7rem; font-size: 1.25rem; font-weight: 800; }
+.level { font-size: 1rem; font-weight: 700; }
+.level.easy { color: var(--good); }
+.level.medium { color: var(--sun); }
+.level.hard { color: #ffc2cf; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 1rem; }
+.tiles li { min-height: 120px; padding: 1.1rem 1.25rem; border-radius: 22px; background: var(--bg2); display: grid; align-content: center; gap: .3rem; }
+.tiles h2 { font-size: 1.3rem; }
+.tiles p { color: var(--soft); }
+.panel { max-width: 46rem; padding: 1.25rem 1.5rem; border-radius: 22px; background: var(--bg2); display: grid; gap: .75rem; }
+
+@media (max-width: 640px) {
+  .menu { grid-template-columns: minmax(0, 1fr); padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .menu-nav { position: fixed; inset: auto 0 0; z-index: 1; width: auto; height: calc(72px + env(safe-area-inset-bottom)); padding: 0 0 env(safe-area-inset-bottom); flex-direction: row; gap: 0; }
+  .menu-nav a { flex: 1; min-width: 0; min-height: 72px; font-size: .8rem; border: 0; border-top: 4px solid transparent; }
+  .menu-nav a[aria-current] { border-top-color: var(--sun); }
+  .menu-nav a:last-child { margin: 0; }
+  .menu-nav svg { width: 28px; height: 28px; }
+  .menu-page { padding: 1.25rem 1rem; }
+}

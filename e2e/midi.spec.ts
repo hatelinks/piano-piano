@@ -4,7 +4,7 @@ import { fakeMidi, plug, send, tap } from './midi';
 const lit = (page: Page) => page.locator('.key.now').evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-midi'))));
 
 async function openCheck(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('/#/settings');
   await page.getByRole('button', { name: 'Проверить клавиатуру' }).click();
 }
 async function connect(page: Page): Promise<void> {
