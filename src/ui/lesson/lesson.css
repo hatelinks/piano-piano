@@ -1,0 +1,30 @@
+.lesson { min-height: 100dvh; display: flex; flex-direction: column; font-size: 1.375rem; padding: 0 max(1.5rem, env(safe-area-inset-right)) 0 max(1.5rem, env(safe-area-inset-left)); }
+.lesson > header { display: flex; align-items: center; gap: 1.1rem; min-height: 76px; font-size: 1.125rem; font-weight: 800; }
+.lesson > header span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lesson-close { flex: none; width: 48px; min-height: 48px; padding: 0; justify-content: center; }
+.lesson-bar { flex: 1; min-width: 2rem; height: 12px; border-radius: 6px; background: #2f1a96; overflow: hidden; }
+.lesson-bar div { height: 100%; border-radius: 6px; background: var(--sun); }
+.lesson-body { flex: 1; width: 100%; max-width: 1400px; margin: 0 auto; padding: 1rem clamp(0rem, 3vw, 3rem); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem 3rem; align-items: center; }
+.lesson-text { display: grid; gap: 1rem; max-width: 38rem; }
+/* Без рисунка текст стоит посередине. */
+.lesson-text:only-child { justify-self: center; }
+.lesson-text p { text-wrap: pretty; }
+.lesson-text h1 { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 900; line-height: 1.15; outline: none; }
+.lesson-side { min-width: 0; display: grid; gap: 1rem; }
+.lesson-keyboard { display: grid; gap: .6rem; font-size: 1.125rem; }
+.lesson-done { justify-self: center; width: 9rem; height: 9rem; display: grid; place-items: center; border-radius: 50%; background: var(--good); color: var(--dark); font-size: 5rem; font-weight: 900; }
+/* Кнопки всегда на виду, даже если текст длинный. */
+.lesson > footer { position: sticky; bottom: 0; justify-content: flex-end; gap: .75rem; padding: 1rem 0 max(1rem, env(safe-area-inset-bottom)); background: var(--bg); }
+.lesson > footer button { min-height: 56px; padding: 0 1.6rem; font-size: 1.125rem; font-weight: 800; }
+.lesson > footer .primary { min-width: 11rem; font-size: 1.375rem; }
+.lesson-steps { display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; }
+.lesson-steps li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+.lesson-steps a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 800; }
+@media (max-width: 640px) {
+  .lesson { font-size: 1.125rem; }
+  .lesson > header strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lesson-bar { display: none; }
+  .lesson-body { align-content: start; }
+  .lesson > footer button { flex: 1; padding: 0 .75rem; }
+  .lesson > footer .primary { min-width: 0; font-size: 1.125rem; }
+}

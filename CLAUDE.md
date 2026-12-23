@@ -16,13 +16,14 @@
 - `src/core/grading`: оценка сыгранного
 - `src/core/score`: формат песни и песни
 - `src/core/nav.ts`: адреса экранов; новый экран сначала добавить сюда
-- `src/core/course`: курс, разделы и уроки; id урока после публикации не менять
+- `src/core/course`: курс, разделы и уроки; id урока после публикации не менять; `run.ts`: когда урок пройден и сдан тест
 - `src/core/game`: часы песни, типы и ход игры
 - `src/core/check`: задания и отчёт проверки клавиатуры
 - `src/core/progress`: прогресс уроков и песен, файл экспорта, напоминание
 - `src/platform`: MIDI, звук и другие возможности браузера
 - `src/ui/lesson/animations`: анимации уроков, `<LessonAnimation animation={...} />`; посмотреть отдельно: `npm run dev`, затем `/e2e/animations/index.html?animation=posture`
 - `src/ui/progress`: `useProgress` (прогресс один на всё приложение, хранится в IndexedDB), `DataPanel`, `ExportReminder`
+- `src/ui/lesson`: начало урока `LessonScreen`, шаги на весь экран `LessonPlayer`; упражнение играет `SongGame` с советом урока (`hint`)
 - `src/ui`: экраны; каркас и разделы в `src/ui/menu`; `useInput` и звук одни на всё приложение, живут в `App`; игра в `src/ui/play`: `SongGame` собирает всё, `useGame` ведёт проход, `PlayScreen` рисует
 
 ## Правила

@@ -14,8 +14,8 @@ export type Route =
   | { at: 'sheet'; id: string }
   | { at: 'check' };
 
-/** С чего начинается приложение. Пока уроков нет, это песни. */
-export const START: Route = { at: 'songs' };
+/** С чего начинается приложение. */
+export const START: Route = { at: 'courses' };
 
 /** Адрес после #. По нему работают «Назад» браузера и перезагрузка. */
 export function routeHash(r: Route): string {

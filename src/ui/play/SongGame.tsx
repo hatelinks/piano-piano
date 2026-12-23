@@ -26,8 +26,8 @@ interface Props {
   onExit(): void;
   /** Сыграно целиком, без выбранных тактов. Зовётся один раз за проход. */
   onDone(result: GameResult, settings: PlaySettings): void;
-  /** Что предложить на экране итога, кроме повтора. */
-  next?(result: GameResult, whole: boolean): NonNullable<ComponentProps<typeof ResultScreen>['next']>;
+  /** Что предложить на экране итога, кроме повтора. whole: сыграно целиком, а не выбранные такты. */
+  next?(result: GameResult, settings: PlaySettings, whole: boolean): NonNullable<ComponentProps<typeof ResultScreen>['next']>;
 }
 
 /** Одна песня или упражнение урока: игра, пауза и итог. */
@@ -82,7 +82,7 @@ export function SongGame({ song, input, hint, exit = 'К песням', piece = 
                 setOnce(null);
                 again();
               }}
-              onExit={onExit} exit={exit} next={next?.(summarize(game.states, settings.mode, song), loop === null)} />
+              onExit={onExit} exit={exit} next={next?.(summarize(game.states, settings.mode, song), settings, loop === null)} />
           </div>
         ) : null
       )} />

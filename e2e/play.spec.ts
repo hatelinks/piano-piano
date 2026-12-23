@@ -8,7 +8,7 @@ async function open(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await fakeMidi(page);
-  await page.goto('/');
+  await page.goto('/#/songs');
   await page.getByRole('button', { name: 'Играть' }).click();
   await expect(page.getByText('Сыграй Ми (E)')).toBeVisible();
   return errors;
