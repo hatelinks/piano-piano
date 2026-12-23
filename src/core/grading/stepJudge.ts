@@ -59,13 +59,13 @@ export class StepJudge {
   }
 }
 
-const nearest = (played: number, options: readonly number[]): number => {
+export const nearest = (played: number, options: readonly number[]): number => {
   // Та же нота в другой октаве объясняет ошибку лучше, чем просто близкая клавиша.
   const same = options.filter((m) => (m - played) % 12 === 0);
   return (same.length ? same : [...options]).sort((a, b) => Math.abs(a - played) - Math.abs(b - played))[0]!;
 };
 
-const kindOf = (played: number, needed: number): MistakeKind => {
+export const kindOf = (played: number, needed: number): MistakeKind => {
   const d = Math.abs(played - needed);
   return d > 0 && d % 12 === 0 ? 'octave' : d <= 2 ? 'neighbour' : 'other';
 };
