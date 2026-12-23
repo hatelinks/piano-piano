@@ -1,20 +1,21 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /** Подставная MIDI-клавиатура: тот же интерфейс, что у браузера. */
-async function fakeMidi(page: Page): Promise<void> {
-  await page.addInitScript(() => {
+async function fakeMidi(page: Page, clock: 'usb' | 'bluetooth' = 'usb'): Promise<void> {
+  await page.addInitScript((kind) => {
+    let sent = 0;
     const input: Record<string, unknown> = { id: 'usb', name: 'SMK-37 Pro', state: 'connected', onmidimessage: null };
     const inputs = new Map([['usb', input]]);
     const access = { inputs, outputs: new Map(), onstatechange: null as null | (() => void) };
     Object.assign(navigator, { requestMIDIAccess: async () => access });
     Object.assign(window, {
-      send: (...data: number[]) => (input.onmidimessage as (e: unknown) => void)?.({ data: Uint8Array.from(data), timeStamp: performance.now() }),
+      send: (...data: number[]) => (input.onmidimessage as (e: unknown) => void)?.({ data: Uint8Array.from(data), timeStamp: performance.now() - (kind === 'bluetooth' ? 15000 + (sent++ % 5) * 4000 : 0) }),
       plug: (on: boolean) => {
         input.state = on ? 'connected' : 'disconnected';
         access.onstatechange?.();
       },
     });
-  });
+  }, clock);
 }
 const send = (page: Page, ...data: number[]) => page.evaluate((d) => (window as unknown as { send(...x: number[]): void }).send(...d), data);
 const plug = (page: Page, on: boolean) => page.evaluate((x) => (window as unknown as { plug(x: boolean): void }).plug(x), on);
@@ -105,4 +106,43 @@ test('экранная клавиатура: два касания сразу д
   await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points.map((p, id) => ({ ...p, id })) });
   await expect(page.getByText('2 из 10')).toBeVisible();
   await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+});
+
+test('Bluetooth с неверными метками времени: задержка правдоподобна, ложных двойных нет', async ({ page }) => {
+  await fakeMidi(page, 'bluetooth');
+  await connect(page);
+  for (const m of [60, 60, 62, 60, 62, 60]) {
+    await tap(page, m);
+    await page.waitForTimeout(60);
+  }
+  await page.getByRole('button', { name: 'Педаль' }).click();
+  await page.getByRole('button', { name: 'Пропустить' }).click();
+  const report = await page.locator('.report').innerText();
+  expect(report).toContain('Двойных срабатываний: 0');
+  expect(report).toContain('метки клавиатуры неверны');
+  expect(Number(/обычно (\d+) мс/.exec(report)![1])).toBeLessThan(100);
+});
+
+test('нажатая клавиша звучит', async ({ page }) => {
+  await page.addInitScript(() => {
+    // Слушаем то, что страница отдаёт в колонки.
+    const connect = AudioNode.prototype.connect as (this: AudioNode, to: AudioNode) => AudioNode;
+    AudioNode.prototype.connect = function (this: AudioNode, to: AudioNode) {
+      if (to instanceof AudioDestinationNode) {
+        const probe = this.context.createAnalyser();
+        connect.call(this, probe);
+        Object.assign(window, { peak: () => {
+          const b = new Float32Array(probe.fftSize);
+          probe.getFloatTimeDomainData(b);
+          return Math.max(...b);
+        } });
+      }
+      return connect.call(this, to);
+    } as typeof AudioNode.prototype.connect;
+  });
+  await fakeMidi(page);
+  await connect(page);
+  await send(page, 0x90, 60, 55);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { peak(): number }).peak())).toBeGreaterThan(0.05);
+  await send(page, 0x80, 60, 0);
 });

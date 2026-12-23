@@ -1,3 +1,4 @@
+import { EventClock } from '../core/input/eventClock';
 import { readMidi } from '../core/input/midiParser';
 import { NoteTracker } from '../core/input/noteTracker';
 import type { NoteListener } from '../core/input/types';
@@ -14,6 +15,8 @@ export interface MidiState {
   devices: string[];
   /** Тот, с которого пришла первая нота. */
   active: string | null;
+  /** false: метки времени инструмента неверны, берём время прихода. */
+  reliableClock: boolean;
 }
 
 /** Служебные порты, а не инструменты. */
@@ -21,6 +24,7 @@ const VIRTUAL = /midi through|iac driver|network session/i;
 
 export class MidiConnection {
   private readonly tracker = new NoteTracker('midi');
+  private clock = new EventClock();
   private activeId: string | null = null;
   onNote: NoteListener | null = null;
   onState: ((state: MidiState) => void) | null = null;
@@ -42,7 +46,7 @@ export class MidiConnection {
 
   get state(): MidiState {
     const inputs = this.inputs();
-    return { devices: inputs.map((i) => i.name ?? 'MIDI'), active: inputs.find((i) => i.id === this.activeId)?.name ?? null };
+    return { devices: inputs.map((i) => i.name ?? 'MIDI'), active: inputs.find((i) => i.id === this.activeId)?.name ?? null, reliableClock: this.clock.reliable };
   }
 
   close(): void {
@@ -64,7 +68,9 @@ export class MidiConnection {
         if (!e.data) return;
         // Одна клавиатура по USB и Bluetooth сразу даёт два порта. Слушаем тот, что заиграл первым.
         if (this.activeId !== null && this.activeId !== input.id) return;
-        const events = readMidi(e.data, e.timeStamp || performance.now(), this.tracker);
+        const before = this.clock.reliable;
+        const events = readMidi(e.data, this.clock.time(e.timeStamp, performance.now()), this.tracker);
+        if (before && !this.clock.reliable) this.onState?.(this.state);
         if (events.length && this.activeId === null) {
           this.activeId = input.id;
           this.onState?.(this.state);
@@ -74,6 +80,7 @@ export class MidiConnection {
     }
     if (this.activeId !== null && !inputs.some((i) => i.id === this.activeId)) {
       this.activeId = null;
+      this.clock = new EventClock();
       this.emit(this.tracker.stopAll(performance.now()));
     }
     this.onState?.(this.state);

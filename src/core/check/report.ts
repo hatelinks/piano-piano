@@ -25,7 +25,7 @@ export function countDoubles(presses: readonly { midi: number; on: number }[], w
   let n = 0;
   for (const p of presses) {
     const before = last.get(p.midi);
-    if (before !== undefined && p.on - before < withinMs) n++;
+    if (before !== undefined && p.on >= before && p.on - before < withinMs) n++;
     last.set(p.midi, p.on);
   }
   return n;
@@ -33,6 +33,8 @@ export function countDoubles(presses: readonly { midi: number; on: number }[], w
 
 export interface Report {
   device: string; browser: string; low: number; high: number;
+  /** Метки времени инструмента верны. */
+  reliableClock: boolean;
   latency: Latency | null; doubles: number; tasks: TaskResult[];
 }
 
@@ -41,7 +43,8 @@ export function reportText(r: Report): string {
     'Проверка MIDI, Piano Piano',
     `Инструмент: ${r.device}`,
     `Диапазон: ${nameShort(r.low)}–${nameShort(r.high)}, клавиш: ${r.high - r.low + 1}`,
-    r.latency ? `От сообщения до экрана: обычно ${r.latency.median.toFixed(0)} мс, 95% быстрее ${r.latency.p95.toFixed(0)} мс, худшее ${r.latency.max.toFixed(0)} мс (${r.latency.count} нажатий)` : 'Задержка не измерена',
+    r.latency ? `От прихода нажатия до экрана: обычно ${r.latency.median.toFixed(0)} мс, 95% быстрее ${r.latency.p95.toFixed(0)} мс, худшее ${r.latency.max.toFixed(0)} мс (${r.latency.count} нажатий)` : 'Задержка не измерена',
+    `Время нажатий: ${r.reliableClock ? 'по меткам клавиатуры' : 'по приходу, метки клавиатуры неверны'}`,
     `Двойных срабатываний: ${r.doubles}`,
     '',
   ];
