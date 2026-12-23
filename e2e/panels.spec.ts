@@ -95,8 +95,13 @@ for (const [name, width, height] of [['ноутбук', 1280, 720], ['телеф
       const box = page.locator(screen === 'pause' ? 'dialog' : 'main');
       await expect(box).toBeVisible();
       await page.screenshot({ path: `test-results/${screen}-${width}.png` });
-      expect(await box.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+      const extra = () => box.evaluate((e) => e.scrollWidth - e.clientWidth);
+      expect(await extra()).toBeLessThanOrEqual(0);
       if (width === 1280) expect(await box.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(0);
+      // Шрифт на другом устройстве может быть шире.
+      await page.addStyleTag({ content: '* { letter-spacing: .09em; }' });
+      await page.screenshot({ path: `test-results/${screen}-${width}-broad.png` });
+      expect(await extra()).toBeLessThanOrEqual(0);
     }
   });
 }

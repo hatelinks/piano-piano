@@ -39,3 +39,12 @@
 .play-result li strong { font-size: 1.5rem; font-weight: 900; }
 .play-result li p { color: var(--soft); }
 .play-result li button { min-height: 52px; padding: 0 1.5rem; border: 0; background: #fff; color: var(--dark); font-weight: 800; }
+
+/* Узкий экран: длинные подписи переносятся, а не растягивают окно. */
+.play-fields > * { min-width: 0; }
+@media (max-width: 600px) {
+  .play-pause { padding: 1.25rem 1rem; }
+  .play-choice { gap: 2px; padding: 4px; }
+  .play-choice button { min-width: 0; padding: 0 .25rem; font-size: 1rem; line-height: 1.1; white-space: normal; }
+  .play-range { flex-wrap: wrap; }
+}
