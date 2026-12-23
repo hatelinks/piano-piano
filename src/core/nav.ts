@@ -2,32 +2,54 @@
 export const TABS = ['courses', 'trainings', 'songs', 'settings'] as const;
 export type Tab = (typeof TABS)[number];
 
-export type Route = { at: Tab } | { at: 'song'; id: string } | { at: 'check' };
+export type Route =
+  | { at: Tab }
+  | { at: 'lesson'; id: string }
+  | { at: 'song'; id: string }
+  /** Ноты песни без игры. */
+  | { at: 'sheet'; id: string }
+  | { at: 'check' };
 
 /** С чего начинается приложение. Пока уроков нет, это песни. */
 export const START: Route = { at: 'songs' };
 
 /** Адрес после #. По нему работают «Назад» браузера и перезагрузка. */
 export function routeHash(r: Route): string {
-  return r.at === 'song' ? `#/songs/${encodeURIComponent(r.id)}` : `#/${r.at}`;
+  switch (r.at) {
+    case 'lesson': return `#/courses/${encodeURIComponent(r.id)}`;
+    case 'song': return `#/songs/${encodeURIComponent(r.id)}`;
+    case 'sheet': return `#/songs/${encodeURIComponent(r.id)}/notes`;
+    default: return `#/${r.at}`;
+  }
 }
 
 /** Незнакомый адрес ведёт в начало. */
 export function parseRoute(hash: string): Route {
-  const [at = '', id, ...rest] = hash.replace(/^#?\/?/, '').split('/');
-  if (rest.length) return START;
-  if (at === 'songs' && id) {
-    try {
-      return { at: 'song', id: decodeURIComponent(id) };
-    } catch {
-      return START;
-    }
+  let parts: string[];
+  try {
+    parts = hash.replace(/^#?\/?/, '').split('/').map(decodeURIComponent);
+  } catch {
+    return START;
   }
-  if (id) return START;
-  if (at === 'check') return { at };
-  const tab = TABS.find((t) => t === at);
-  return tab ? { at: tab } : START;
+  const [at, id, view] = parts;
+  if (id === undefined) {
+    if (at === 'check') return { at };
+    const tab = TABS.find((t) => t === at);
+    return tab ? { at: tab } : START;
+  }
+  if (id && at === 'courses' && parts.length === 2) return { at: 'lesson', id };
+  if (id && at === 'songs' && parts.length === 2) return { at: 'song', id };
+  if (id && at === 'songs' && view === 'notes' && parts.length === 3) return { at: 'sheet', id };
+  return START;
 }
 
 /** Что подсветить в меню. */
-export const tabOf = (r: Route): Tab => (r.at === 'song' ? 'songs' : r.at === 'check' ? 'settings' : r.at);
+export function tabOf(r: Route): Tab {
+  switch (r.at) {
+    case 'lesson': return 'courses';
+    case 'song':
+    case 'sheet': return 'songs';
+    case 'check': return 'settings';
+    default: return r.at;
+  }
+}
