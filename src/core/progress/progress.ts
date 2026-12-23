@@ -79,6 +79,11 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
   return { lessons, songs, changedAt: later(a.changedAt, b.changedAt) };
 }
 
+const sorted = <T>(record: Record<string, T>): [string, T][] => Object.entries(record).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+/** Те же отметки и те же результаты. */
+export const sameProgress = (a: Progress, b: Progress): boolean =>
+  JSON.stringify([sorted(a.lessons), sorted(a.songs)]) === JSON.stringify([sorted(b.lessons), sorted(b.songs)]);
+
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const time = (x: unknown): number | undefined => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? x : undefined);
 const whole = (x: unknown, min: number, max: number): number | undefined =>

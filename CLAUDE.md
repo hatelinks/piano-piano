@@ -18,7 +18,9 @@
 - `src/core/nav.ts`: адреса экранов; новый экран сначала добавить сюда
 - `src/core/game`: часы песни, типы и ход игры
 - `src/core/check`: задания и отчёт проверки клавиатуры
+- `src/core/progress`: прогресс уроков и песен, файл экспорта, напоминание
 - `src/platform`: MIDI, звук и другие возможности браузера
+- `src/ui/progress`: `useProgress` (прогресс один на всё приложение, хранится в IndexedDB), `DataPanel`, `ExportReminder`
 - `src/ui`: экраны; каркас и разделы в `src/ui/menu`; `useInput` и звук одни на всё приложение, живут в `App`; игра в `src/ui/play`: `SongGame` собирает всё, `useGame` ведёт проход, `PlayScreen` рисует
 
 ## Правила
