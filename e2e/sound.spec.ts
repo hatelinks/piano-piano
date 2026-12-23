@@ -35,10 +35,10 @@ test('одно нажатие звучит один раз: в каждом ра
     await page.waitForTimeout(100);
     expect(await starts()).toBe(before + 1);
   };
-  await awake(page);
   for (const tab of ['Курсы', 'Тренировки', 'Песни', 'Настройки']) {
     await page.getByRole('navigation').getByRole('link', { name: tab }).click();
     await expect(page.getByRole('heading', { level: 1, name: tab })).toBeVisible();
+    await awake(page);
     await once(60);
   }
   await page.getByRole('button', { name: 'Проверить клавиатуру' }).click();
