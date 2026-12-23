@@ -78,5 +78,7 @@ button:disabled { opacity: .7; }
 .switch { display: flex; gap: .6rem; align-items: center; min-height: 44px; }
 .switch input { width: 22px; height: 22px; accent-color: var(--sun); }
 .banner { position: sticky; top: 0; z-index: 2; background: var(--sun); color: var(--dark); font-weight: 700; padding: .7rem 1rem; text-align: center; }
+/* Исчезает прямо во время нажатия: лежит поверх, чтобы кнопка не уехала из-под пальца. */
+.banner.over { position: fixed; inset: 0 0 auto; pointer-events: none; }
 .report { background: var(--bg2); border-radius: 16px; padding: 1rem; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .muted a { color: inherit; }

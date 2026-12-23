@@ -1,5 +1,5 @@
 import type { Input } from '../check/useInput';
-import { MidiStatus } from './MidiStatus';
+import { KeyboardStatus } from '../KeyboardStatus';
 
 export function SettingsScreen({ input, onCheck }: { input: Input; onCheck(): void }) {
   return (
@@ -7,8 +7,7 @@ export function SettingsScreen({ input, onCheck }: { input: Input; onCheck(): vo
       <h1>Настройки</h1>
       <section className="panel">
         <h2>Клавиатура</h2>
-        <MidiStatus input={input} />
-        <p className="muted">Не слышно нот? Проверь, что звук Mac не выводится на саму клавиатуру.</p>
+        <KeyboardStatus input={input} />
         <div><button onClick={onCheck}>Проверить клавиатуру</button></div>
       </section>
       <section className="panel">
