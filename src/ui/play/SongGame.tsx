@@ -19,7 +19,7 @@ const tempo: TempoFactory = (song, clock, { hands, strictness }, range) => new T
 export function SongGame({ song, input, onSongs }: { song: Song; input: Input; onSongs(): void }) {
   const stored = usePlaySettings(song.id);
   const [loop, setLoop] = useState<Loop>(null);
-  /** Скорость «Повторить на 60%»: действует, пока её не поменяют, в настройки не пишется. */
+  /** Темп «Повторить в темпе 60»: действует, пока его не поменяют, в настройки не пишется. */
   const [once, setOnce] = useState<number | null>(null);
   /** Новый проход: экран игры создаётся заново. */
   const [run, setRun] = useState(0);
@@ -47,7 +47,7 @@ export function SongGame({ song, input, onSongs }: { song: Song; input: Input; o
       onView={(view) => stored.change({ view })}
       overlay={(game) => (
         game.phase === 'paused' ? (
-          <PausePanel song={panel} loop={loop} barCount={song.bars} currentBar={game.bar} onLoop={setLoop} onContinue={game.resume} onRestart={again} onListenSong={() => game.start('song')} onListenPart={() => game.start('part')} />
+          <PausePanel song={panel} loop={loop} barCount={song.bars} bpm={song.bpm} currentBar={game.bar} onLoop={setLoop} onContinue={game.resume} onRestart={again} onListenSong={() => game.start('song')} onListenPart={() => game.start('part')} onSongs={onSongs} />
         ) : game.phase === 'done' ? (
           <div className="result-over">
             <OnShow run={() => {
@@ -56,7 +56,7 @@ export function SongGame({ song, input, onSongs }: { song: Song; input: Input; o
               saved.current = run;
               void recordSong(song.id, summarize(game.states, settings.mode, song), settings);
             }} />
-            <ResultScreen title={song.title} result={summarize(game.states, settings.mode, song)} settings={settings} loop={loop}
+            <ResultScreen title={song.title} bpm={song.bpm} result={summarize(game.states, settings.mode, song)} settings={settings} loop={loop}
               onRepeat={(bars, speed) => {
                 setLoop(bars);
                 setOnce(speed);

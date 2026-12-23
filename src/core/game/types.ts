@@ -12,7 +12,7 @@ export interface PlaySettings {
   mode: Mode;
   view: View;
   hands: Hands;
-  /** 50…100 */
+  /** Проценты от темпа песни, 50…150. На экране удары в минуту, см. bpmOf. */
   speed: number;
   strictness: Strictness;
   /** Подписывать ноты. */

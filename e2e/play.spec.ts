@@ -86,8 +86,11 @@ test('фрагмент идёт по кругу', async ({ page }) => {
   await dialog.screenshot({ path: 'test-results/play-pause.png' });
   await page.getByRole('button', { name: 'Начать' }).click();
   const first = (await page.locator('[data-state="now"]').getAttribute('data-id'))!;
-  for (let i = 0; i < 40 && !(await page.getByText('круг 2').isVisible()); i++) {
-    for (const k of await now(page)) await tap(page, k);
+  for (let i = 0; i < 40; i++) {
+    // Сначала ноты, потом круг: иначе новый круг может начаться между проверкой и нажатием, и робот сыграет в нём первую ноту.
+    const keys = await now(page);
+    if (await page.getByText('круг 2').isVisible()) break;
+    for (const k of keys) await tap(page, k);
     await page.waitForTimeout(150);
   }
   await expect(page.getByText('круг 2')).toBeVisible();
@@ -104,13 +107,15 @@ test('клавиатура отключилась: пауза, после воз
   await expect(page.locator('[data-id="right-1"]')).toHaveAttribute('data-state', 'now');
 });
 
-test('«В темпе»: отсчёт, ровная игра почти вся вовремя, пропуск отмечен', async ({ page }) => {
+for (const bpm of [80, 150]) test(`«В темпе» ${bpm}: отсчёт, ровная игра почти вся вовремя, пропуск отмечен`, async ({ page }) => {
   test.setTimeout(60_000);
   const errors = await open(page);
   await page.getByRole('button', { name: 'Пауза' }).click();
   await page.getByRole('dialog').getByText('В темпе', { exact: true }).click();
+  await page.getByRole('slider', { name: 'Темп' }).fill(String(bpm));
   await page.getByRole('button', { name: 'Начать' }).click();
   await expect(page.locator('.count-in')).toBeVisible();
+  await expect(page.locator('.speed')).toHaveText(`Темп ${bpm}`);
   await page.screenshot({ path: 'test-results/play-count.png' });
   // Робот жмёт, когда нота доехала до линии. Вторую пропускает, на десятой проверка кончается.
   const seen = await page.evaluate(() => new Promise<string[]>((done) => {
@@ -140,6 +145,6 @@ test('«В темпе»: отсчёт, ровная игра почти вся �
   expect(seen.join()).not.toContain('нажал');
   await expect(page.locator('.note.hit')).toHaveCount(9);
   await expect(page.locator('.note.missed').first()).toHaveAttribute('data-id', 'right-1');
-  await page.screenshot({ path: 'test-results/play-tempo.png' });
+  await page.screenshot({ path: `test-results/play-tempo-${bpm}.png` });
   expect(errors).toEqual([]);
 });

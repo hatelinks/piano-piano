@@ -250,3 +250,39 @@ describe('итог', () => {
     expect(summarize(session.states, 'tempo', odeToJoy)).toMatchObject({ percent: 100, stars: 3, held: { ok: 4, total: 4 }, hardBars: [] });
   });
 });
+
+describe('«В темпе»: быстрее и медленнее обычного', () => {
+  const variants = [50, 80, 100, 125, 150].flatMap((speed) => (['soft', 'normal', 'strict'] as const).flatMap((strictness) => (['right', 'left', 'both'] as const).map((hands) => ({ speed, strictness, hands }))));
+
+  it.each(variants)('верная игра без ошибок: $speed%, $strictness, $hands', ({ speed, strictness, hands }) => {
+    // Ровно, чуть раньше и чуть позже, в пределах «вовремя».
+    for (const shift of [0, -0.08, 0.08]) {
+      const { session } = game(odeToJoy, { hands, strictness }, speed);
+      const beat = 60 / (odeToJoy.bpm * speed / 100);
+      const presses = session.states.flatMap(({ note }) => {
+        const e = on(note.midi);
+        const t = note.beat * beat + shift;
+        return [{ e, t }, { e: off(e), t: t + note.beats * beat * 0.95 }];
+      }).sort((a, b) => a.t - b.t);
+      for (const { e, t } of presses) {
+        expect(session.advance(t)).toEqual([]);
+        expect(session.play(e, t)?.type).not.toBe('wrong');
+      }
+      session.advance(999);
+      const result = summarize(session.states, 'tempo', odeToJoy);
+      expect(result).toMatchObject({ percent: 100, hardBars: [], rhythm: { early: 0, late: 0 } });
+      expect(result.held!.ok).toBe(result.held!.total);
+    }
+  });
+
+  it('на 150% пропуск одной ноты не портит соседние', () => {
+    const { session } = game(odeToJoy, { hands: 'right' }, 150);
+    session.states.forEach(({ note }, i) => {
+      session.advance(note.beat * 0.4);
+      if (i % 5 !== 1) session.play(on(note.midi), note.beat * 0.4);
+    });
+    session.advance(999);
+    expect(session.states.map((s) => s.status === 'missed')).toEqual(session.states.map((_, i) => i % 5 === 1));
+    expect(session.states.every((s) => s.mistakes.length === 0)).toBe(true);
+  });
+});
