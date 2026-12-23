@@ -2,16 +2,21 @@ import type { Hand } from '../score/types';
 
 export type Finger = 1 | 2 | 3 | 4 | 5;
 
-/**
- * Анимация вместо видео. Подписи к шагам внутри анимации есть в ней самой, в уроке их не повторяем.
- * - posture: посадка за инструментом
- * - hand-shape: кисть сбоку, округлые пальцы, запястье, нажатие
- * - finger-numbers: номера пальцев
- * - finger-keys: вся клавиатура C3–C6 и где на ней первая нота, потом рука ставит названные пальцы
- *   на названные клавиши по очереди, рядом нота на стане
- */
+export interface FingerKey {
+  midi: number;
+  finger: Finger;
+}
+
+/** Какую анимацию показать в уроке. Это данные: рисует их `src/ui/lesson/animations`. */
 export type LessonAnimation =
+  /** Как сесть за инструмент. */
   | { id: 'posture' }
+  /** Форма кисти, запястье, нажатие. */
   | { id: 'hand-shape' }
   | { id: 'finger-numbers'; hand: Hand | 'both' }
-  | { id: 'finger-keys'; hand: Hand; notes: readonly { midi: number; finger: Finger }[] };
+  /** Где первая нота на клавиатуре и какой палец на какой клавише, по очереди. */
+  | { id: 'finger-keys'; hand: Hand; notes: readonly FingerKey[] };
+
+export const FINGER_NAMES: Record<Finger, string> = {
+  1: 'большой', 2: 'указательный', 3: 'средний', 4: 'безымянный', 5: 'мизинец',
+};
