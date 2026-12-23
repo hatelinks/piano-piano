@@ -53,8 +53,8 @@ export function LessonPlayer(props: Props) {
       }}
       next={() => ({ text: 'Дальше', go: next })}
       intro={(start) => (
-        <Page {...page} footer={<><button onClick={back}>Назад</button><button onClick={next}>{done ? 'Дальше' : 'Пропустить'}</button>{start}</>}>
-          <Preview exercise={exercise} names />
+        <Page {...page} wide footer={<><button onClick={back}>Назад</button><button onClick={next}>{done ? 'Дальше' : 'Пропустить'}</button>{start}</>}>
+          <Sheet song={exercise.song} names small />
           <Ready input={props.input} />
           {done && <p className="ok">✓ Сыграно, можно повторить</p>}
         </Page>
@@ -80,10 +80,6 @@ function Play({ exercise, input, intro, onDone, next }: {
   return <SongGame song={exercise.song} input={input} hint={hint} exit="К заданию" piece="exercise" onExit={() => setPlaying(false)} onDone={onDone} next={next} />;
 }
 
-/** Длинная пьеса вытеснила бы кнопки: её ноты есть в «Песнях». */
-const PREVIEW_BARS = 8;
-const Preview = ({ exercise: { song }, names }: { exercise: Exercise; names: boolean }) => (song.bars > PREVIEW_BARS ? null : <Sheet song={song} names={names} />);
-
 /** Про клавиатуру говорим, только если её нет. */
 const Ready = ({ input }: { input: Input }) => (input.midi?.devices.length ? null : <div className="lesson-keyboard"><KeyboardStatus input={input} /></div>);
 
@@ -104,10 +100,10 @@ function Test({ place: { lesson }, test, input, onPlayed, onPass, onLesson }: Pr
         return { text: 'К уроку', note, go: onLesson };
       }}
       intro={(start) => (
-        <Page lesson={lesson.title} id={lesson.id} title={`Тест: ${exercise.song.title}`}
+        <Page wide lesson={lesson.title} id={lesson.id} title={`Тест: ${exercise.song.title}`}
           text={[`Сыграй до конца. Если верных нот будет ${passPercent}% или больше, урок засчитан.`, 'Тест можно повторять сколько угодно. Урок проходится и без него.']}
           footer={<><button onClick={onLesson}>К уроку</button>{start}</>}>
-          <Preview exercise={exercise} names={false} />
+          <Sheet song={exercise.song} names={false} small />
           <Ready input={input} />
         </Page>
       )} />
@@ -150,18 +146,20 @@ interface PageProps {
   at?: number;
   of?: number;
   footer: ReactNode;
+  /** Ноты широкие: ставим их под текстом, а не рядом. */
+  wide?: boolean;
   children?: ReactNode;
 }
 
 /** «До (C)» не разрывается переносом. */
 const whole = (text: string): string => text.replace(/ \(/g, '\u00a0(');
 
-function Page({ lesson, id, title, text, at, of, footer, children }: PageProps) {
+function Page({ lesson, id, title, text, at, of, footer, wide = false, children }: PageProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   // Новый шаг: чтение с экрана и Tab начинаются с его заголовка.
   useEffect(() => heading.current?.focus(), []);
   return (
-    <main className="lesson">
+    <main className={wide ? 'lesson wide-side' : 'lesson'}>
       <header>
         <a className="button lesson-close" href={routeHash({ at: 'lesson', id })} aria-label="Закрыть урок">✕</a>
         <strong>{lesson}</strong>

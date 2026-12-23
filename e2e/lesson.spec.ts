@@ -1,22 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fakeMidi, midiAllowed, tap } from './midi';
+import { fakeMidi, midiAllowed, playAll } from './midi';
 
 const LESSON = '/#/courses/first-three-notes';
 const h1 = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
-
-/** «Жду тебя»: играет то, что подсвечено, до экрана итога. */
-async function playAll(page: Page): Promise<void> {
-  const target = page.locator('.staff [data-state=now]').first();
-  const result = page.getByRole('button', { name: 'Сыграть ещё раз' });
-  let last = '';
-  while (!(await result.isVisible())) {
-    const id = await target.getAttribute('data-id', { timeout: 200 }).catch(() => null);
-    if (id && id !== last) {
-      await tap(page, Number(await target.getAttribute('data-midi')));
-      last = id;
-    } else await page.waitForTimeout(20);
-  }
-}
 
 test('урок по шагам: объяснение с анимацией, упражнение, «Назад» браузера', async ({ page }) => {
   await fakeMidi(page);

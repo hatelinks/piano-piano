@@ -1,5 +1,5 @@
 import { isBlack } from '../../core/pitch';
-import type { ScoreNote } from '../../core/score/types';
+import type { ScoreNote, Song } from '../../core/score/types';
 
 /** Все размеры в единицах рисунка. Промежуток стана 20, шаг соседних нот 10. */
 export const HEIGHT = 350;
@@ -8,10 +8,23 @@ export const BEAT_W = 118;
 export const HEAD_W = 210;
 export const TREBLE_TOP = 80;
 export const BASS_TOP = 230;
-/** Тактовая черта стоит перед первой нотой такта. */
-export const BAR_GAP = 50;
+/** Тактовая черта стоит перед первой нотой такта: между ней и последней восьмой прошлого такта, до которой 59. */
+export const BAR_GAP = 35;
 /** Линия «сейчас»: слева видно две сыгранные доли, справа всё место для следующих. */
 export const nowX = (width: number): number => Math.max(HEAD_W + 60, Math.min(520, width * 0.4));
+
+/** Ноты, у которых соседняя нота той же руки ближе четверти: их подписи мельче, иначе слипнутся. */
+export function tightNotes({ notes }: Song): ReadonlySet<string> {
+  const tight = new Set<string>();
+  for (const hand of ['right', 'left'] as const) {
+    const mine = notes.filter((n) => n.hand === hand);
+    mine.forEach((n, i) => {
+      const next = mine[i + 1];
+      if (next && next.beat > n.beat && next.beat - n.beat < 1) tight.add(n.id).add(next.id);
+    });
+  }
+  return tight;
+}
 
 const STEP = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
 const diatonic = (midi: number): number => Math.floor(midi / 12) * 7 + STEP[midi % 12]!;

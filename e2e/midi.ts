@@ -72,3 +72,17 @@ export async function countStarts(page: Page): Promise<() => Promise<number>> {
 
 /** Браузер включил звук. До этого слишком короткое нажатие по замыслу не звучит. Нужен countStarts. */
 export const awake = (page: Page) => page.waitForFunction(() => (window as unknown as { audio?: AudioContext }).audio?.state === 'running');
+
+/** «Жду тебя»: играет то, что подсвечено, до экрана итога. */
+export async function playAll(page: Page): Promise<void> {
+  const target = page.locator('.staff [data-state=now]').first();
+  const result = page.getByRole('button', { name: 'Сыграть ещё раз' });
+  let last = '';
+  while (!(await result.isVisible())) {
+    const id = await target.getAttribute('data-id', { timeout: 200 }).catch(() => null);
+    if (id && id !== last) {
+      await tap(page, Number(await target.getAttribute('data-midi')));
+      last = id;
+    } else await page.waitForTimeout(20);
+  }
+}
