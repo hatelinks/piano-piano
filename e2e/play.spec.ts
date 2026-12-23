@@ -42,7 +42,7 @@ test('«Жду тебя»: песня от начала до трёх звёзд
 test('промах назван, верная нота ведёт дальше, итог помнит такт', async ({ page }) => {
   await open(page);
   await tap(page, 67);
-  await expect(page.getByText('Нужна Ми, ты нажал Соль')).toBeVisible();
+  await expect(page.getByText('Нужна Ми (E), ты нажал Соль (G)')).toBeVisible();
   await expect(page.locator('.key.bad')).toHaveAttribute('data-midi', '67');
   await tap(page, 64);
   await expect(page.locator('[data-id="right-0"]')).toHaveClass(/fixed/);

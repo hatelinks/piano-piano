@@ -47,7 +47,7 @@ test('ошибка объясняется словами, верная нота 
   await connect(page);
   await page.getByRole('button', { name: 'Все клавиши подряд' }).click();
   await tap(page, 50);
-  await expect(page.getByRole('status')).toContainText('Нужна До, ты нажал Ре');
+  await expect(page.getByRole('status')).toContainText('Нужна До (C), ты нажал Ре (D)');
   await page.screenshot({ path: 'test-results/wrong.png' });
   await tap(page, 48);
   await expect(page.getByText('2 из 37')).toBeVisible();
