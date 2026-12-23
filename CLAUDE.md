@@ -21,6 +21,7 @@
 - `src/core/check`: задания и отчёт проверки клавиатуры
 - `src/core/progress`: прогресс уроков и песен, файл экспорта, напоминание
 - `src/platform`: MIDI, звук и другие возможности браузера
+- `tools/sw.js`: работа без интернета; список файлов подставляет сборка (`vite.config.ts`), всё из `dist` попадает в кэш само. В `npm run dev` выключено
 - `src/ui/progress`: `useProgress` (прогресс один на всё приложение, хранится в IndexedDB), `DataPanel`, `ExportReminder`
 - `src/ui`: экраны; каркас и разделы в `src/ui/menu`; `useInput` и звук одни на всё приложение, живут в `App`; игра в `src/ui/play`: `SongGame` собирает всё, `useGame` ведёт проход, `PlayScreen` рисует
 
