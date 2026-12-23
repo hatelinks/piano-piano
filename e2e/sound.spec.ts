@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { countStarts, fakeMidi, hear, midiAllowed, send, tap } from './midi';
+import { awake, countStarts, fakeMidi, hear, midiAllowed, send, tap } from './midi';
 
 test('доступ уже разрешён: клавиши звучат в меню без единого нажатия на экран', async ({ page }) => {
   const peak = await hear(page);
@@ -38,6 +38,7 @@ test('одно нажатие звучит один раз: в каждом ра
   for (const tab of ['Курсы', 'Тренировки', 'Песни', 'Настройки']) {
     await page.getByRole('navigation').getByRole('link', { name: tab }).click();
     await expect(page.getByRole('heading', { level: 1, name: tab })).toBeVisible();
+    await awake(page);
     await once(60);
   }
   await page.getByRole('button', { name: 'Проверить клавиатуру' }).click();

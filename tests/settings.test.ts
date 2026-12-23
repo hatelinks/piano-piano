@@ -24,6 +24,19 @@ describe('настройки песни', () => {
     expect(resolve(stored, 'other')).toMatchObject({ hands: 'left', speed: 60 });
   });
 
+  it('совет урока важнее общих настроек, но не того, что выбрал сам', () => {
+    const hint = { hands: 'left', mode: 'tempo' } as const;
+    expect(resolve(EMPTY, 'step', hint)).toEqual({ ...DEFAULT_SETTINGS, ...hint });
+    expect(resolve(changeSong(EMPTY, 'step', { mode: 'wait' }), 'step', hint)).toMatchObject({ hands: 'left', mode: 'wait' });
+  });
+
+  it('«Сделать общими» в упражнении не делает общим то, что задал урок', () => {
+    const hint = { hands: 'left', mode: 'wait' } as const;
+    const stored = makeDefault(changeSong(EMPTY, 'step', { mode: 'tempo', speed: 60 }), 'step', hint);
+    expect(resolve(stored, 'other')).toEqual({ ...DEFAULT_SETTINGS, speed: 60 });
+    expect(resolve(stored, 'step', hint)).toMatchObject({ hands: 'left', mode: 'tempo', speed: 60 });
+  });
+
   it('«Вернуть общие» убирает только настройки этой песни', () => {
     const stored = resetSong(changeSong(changeSong(EMPTY, 'ode', { speed: 60 }), 'other', { speed: 70 }), 'ode');
     expect(resolve(stored, 'ode').speed).toBe(DEFAULT_SETTINGS.speed);

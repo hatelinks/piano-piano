@@ -7,17 +7,26 @@ import { LINES, Note, StaffHead } from '../play/StaffView';
 /** Сколько тактов в строке, чтобы ноты оставались крупными. */
 const barsPerRow = (width: number): number => (width >= 1500 ? 4 : width >= 640 ? 2 : 1);
 
-/** Ноты песни целиком: можно читать и играть самому, без подсказок и оценки. */
-export function SheetScreen({ song }: { song: Song }) {
+/** Ноты по строкам. Сколько тактов в строке, зависит от ширины места. */
+export function Sheet({ song, names }: { song: Song; names: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [perRow, setPerRow] = useState(2);
-  const [names, setNames] = useState(false);
   useEffect(() => {
     const watch = new ResizeObserver(([e]) => setPerRow(barsPerRow(e!.contentRect.width)));
     watch.observe(box.current!);
     return () => watch.disconnect();
   }, []);
   const rows = Array.from({ length: Math.ceil(song.bars / perRow) }, (_, i) => i * perRow);
+  return (
+    <div ref={box} className="sheet">
+      {rows.map((first) => <Row key={first} song={song} first={first} count={Math.min(perRow, song.bars)} names={names} />)}
+    </div>
+  );
+}
+
+/** Ноты песни целиком: можно читать и играть самому, без подсказок и оценки. */
+export function SheetScreen({ song }: { song: Song }) {
+  const [names, setNames] = useState(false);
   return (
     <>
       <a className="back" href={routeHash({ at: 'songs' })}>← Все песни</a>
@@ -26,9 +35,7 @@ export function SheetScreen({ song }: { song: Song }) {
         <p className="muted">{song.author}</p>
       </div>
       <label className="switch"><input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} />Названия нот</label>
-      <div ref={box} className="sheet">
-        {rows.map((first) => <Row key={first} song={song} first={first} count={perRow} names={names} />)}
-      </div>
+      <Sheet song={song} names={names} />
     </>
   );
 }

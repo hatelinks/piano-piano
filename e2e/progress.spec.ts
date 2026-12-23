@@ -143,7 +143,7 @@ test('установка: манифест и значки на месте, кн
 
 test('сыгранная целиком песня попадает в прогресс', async ({ page }) => {
   await fakeMidi(page);
-  await page.goto('/');
+  await page.goto('/#/songs');
   await page.getByRole('button', { name: 'Играть' }).click();
   await expect(page.getByText('Сыграй Ми (E)')).toBeVisible();
   const now = () => page.locator('[data-state="now"]').evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-midi'))));

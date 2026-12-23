@@ -3,6 +3,8 @@ import { firstCourse as course } from '../../core/course/firstCourse';
 import { lessonsOf, type Lesson, type LessonKind, type Section } from '../../core/course/types';
 import { routeHash } from '../../core/nav';
 import { countLessons, lessonMark, nextLesson } from '../../core/progress/progress';
+import type { Input } from '../check/useInput';
+import { KeyboardStatus } from '../KeyboardStatus';
 import type { LessonMark, Progress } from '../../core/progress/types';
 
 export const MARK: Record<LessonMark, string> = { passed: 'Пройден', skipped: 'Пропущен' };
@@ -15,14 +17,15 @@ const KIND: Record<LessonKind, ReactNode> = {
 };
 
 /** Курс по разделам: у каждого название, прогресс и лента кругов. */
-export function CoursesScreen({ progress }: { progress: Progress }) {
+export function CoursesScreen({ input, progress }: { input: Input; progress: Progress }) {
   const ids = lessonsOf(course).map((l) => l.id);
   // Пропущенные предлагаем, только когда новых уроков не осталось.
   const next = ids.find((id) => lessonMark(progress, id) === null) ?? nextLesson(progress, ids);
   return (
     <>
       <h1>Курсы</h1>
-      <p><strong>{course.title}.</strong> Уроки ещё готовятся, но порядок уже виден. Открыть и пропустить можно любой.</p>
+      <p><strong>{course.title}.</strong> Проходи по порядку или открой любой урок. Знакомый можно пропустить.</p>
+      <KeyboardStatus input={input} />
       {course.sections.map((s) => <SectionRow key={s.id} section={s} progress={progress} next={next} />)}
     </>
   );

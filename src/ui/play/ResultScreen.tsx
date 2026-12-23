@@ -15,14 +15,17 @@ interface Props {
   /** Повтор разовый: скорость в настройки песни не записывай. */
   onRepeat(loop: BarRange, speed: number): void;
   onAgain(): void;
-  onSongs(): void;
+  onExit(): void;
+  exit?: string;
+  /** В уроке: что сказать об итоге и куда идти дальше. */
+  next?: { text: string; note?: string; go(): void } | undefined;
 }
 
 const STAR = 'M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7L12 17.7 5.7 21.1l1.3-7L1.8 9.2l7.1-.9z';
 const STARS_TEXT = { 1: 'Одна звезда из трёх', 2: 'Две звезды из трёх', 3: 'Три звезды из трёх' };
 const MAX_HARD = 3;
 
-export function ResultScreen({ title, bpm, result: r, settings, loop, onRepeat, onAgain, onSongs }: Props) {
+export function ResultScreen({ title, bpm, result: r, settings, loop, onRepeat, onAgain, onExit, exit = 'К песням', next }: Props) {
   const speed = repeatSpeed(settings.speed);
   const slower = `в темпе ${bpmOf(speed, bpm)}`;
   const misses = r.total - r.clean;
@@ -58,8 +61,10 @@ export function ResultScreen({ title, bpm, result: r, settings, loop, onRepeat, 
         </ul>
       </section>
       <footer>
-        <button type="button" className="primary play-main" onClick={onAgain}>Сыграть ещё раз</button>
-        <button type="button" className="ghost" onClick={onSongs}>К песням</button>
+        {next?.note && <p>{next.note}</p>}
+        {next && <button type="button" className="primary play-main" onClick={next.go}>{next.text}</button>}
+        <button type="button" className={next ? 'ghost' : 'primary play-main'} onClick={onAgain}>Сыграть ещё раз</button>
+        <button type="button" className="ghost" onClick={onExit}>{exit}</button>
       </footer>
     </main>
   );
