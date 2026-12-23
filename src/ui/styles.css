@@ -1,7 +1,7 @@
 :root {
   --bg: #4a2bd6; --bg2: #3a1fb4; --card: #5f42e6; --line: #8f7bf2; --ink: #fff; --soft: #dcd5ff;
   --sun: #ffc93c; --right: #35c8f5; --left: #ff9a3c; --good: #7df0b1; --dark: #1d1153;
-  font-family: ui-rounded, 'SF Pro Rounded', Nunito, 'Segoe UI', system-ui, sans-serif;
+  font-family: 'Nunito Variable', ui-rounded, 'Segoe UI', system-ui, sans-serif;
   color: var(--ink); background: var(--bg); color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -79,3 +79,6 @@ button:disabled { opacity: .7; }
 .switch input { width: 22px; height: 22px; accent-color: var(--sun); }
 .banner { position: sticky; top: 0; z-index: 2; background: var(--sun); color: var(--dark); font-weight: 700; padding: .7rem 1rem; text-align: center; }
 .report { background: var(--bg2); border-radius: 16px; padding: 1rem; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.song-card { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; background: var(--bg2); border-radius: 24px; padding: 1.2rem 1.5rem; }
+.song-card > div { flex: 1 1 18rem; }
+.song-card button { min-height: 60px; padding: 0 2rem; font-size: 1.3rem; }
