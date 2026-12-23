@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { NoteTracker } from '../../core/input/noteTracker';
 import type { NoteEvent, NoteListener } from '../../core/input/types';
 import { MidiConnection, MidiError, type MidiProblem, type MidiState } from '../../platform/midi';
-import { Tone } from '../../platform/tone';
+import { Sound } from '../../platform/sound';
 
 export interface Input {
   midi: MidiState | null;
@@ -30,7 +30,7 @@ export function useInput(): Input {
   const [sound, setSoundState] = useState(true);
   const soundRef = useRef(true);
   const connection = useRef<MidiConnection | null>(null);
-  const tone = useRef<Tone | null>(null);
+  const audio = useRef<Sound | null>(null);
   const listener = useRef<NoteListener | null>(null);
   const screen = useRef(new NoteTracker('screen'));
   const latencies = useRef<number[]>([]);
@@ -39,7 +39,7 @@ export function useInput(): Input {
 
   const handle = useCallback((e: NoteEvent): void => {
     if (e.off === null) {
-      if (soundRef.current) (tone.current ??= new Tone()).start(e.id, e.midi, e.velocity);
+      if (soundRef.current) (audio.current ??= new Sound()).keyDown(e.id, e.midi, e.velocity);
       presses.current.push(e);
       // Кадр уходит на экран сразу после requestAnimationFrame: меряем до этого момента.
       if (e.source === 'midi' && document.visibilityState === 'visible') {
@@ -52,7 +52,7 @@ export function useInput(): Input {
           port2.postMessage(0);
         });
       }
-    } else tone.current?.stop(e.id);
+    } else audio.current?.keyUp(e.id);
     setHeld((old) => {
       const next = new Set(old);
       if (e.off === null) next.add(e.midi);
@@ -63,7 +63,7 @@ export function useInput(): Input {
   }, []);
 
   const connect = useCallback(async (): Promise<boolean> => {
-    tone.current ??= new Tone();
+    audio.current ??= new Sound();
     connection.current?.close();
     connection.current = null;
     setProblem(null);
@@ -87,9 +87,9 @@ export function useInput(): Input {
 
   useEffect(() => () => {
     connection.current?.close();
-    tone.current?.close();
+    audio.current?.close();
     connection.current = null;
-    tone.current = null;
+    audio.current = null;
   }, []);
 
   return {
