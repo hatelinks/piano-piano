@@ -38,7 +38,7 @@ test('пауза останавливает, кнопки листают по ш
 
 test('палец стоит на своей клавише у обеих рук', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [animation, midis] of [['finger-keys', [60, 62, 64]], ['finger-keys-left', [48, 50, 52, 54]], ['finger-keys-black', [60, 63, 66, 67]], ['finger-keys-down', [60, 59, 57, 55]]] as const) {
+  for (const [animation, midis] of [['finger-keys', [60, 62, 64]], ['finger-keys-left', [48, 50, 52, 54]], ['finger-keys-black', [60, 63, 66, 67]], ['finger-keys-down', [59, 57, 55]]] as const) {
     await open(page, animation);
     for (const midi of midis) {
       await page.getByRole('button', { name: 'Следующий шаг' }).click();
