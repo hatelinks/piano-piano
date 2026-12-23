@@ -1,0 +1,87 @@
+.lesson-animation { --skin: #ffdcbf; --skin-far: #eebf9c; margin: 0; width: 100%; display: grid; gap: .8rem; }
+.lesson-animation > svg { display: block; width: 100%; max-width: calc(56vh * 16 / 9); margin: 0 auto; border-radius: 18px; background: #2f1a96; font-weight: 800; }
+.lesson-animation figcaption { min-height: 4.2em; font-size: 1.25rem; font-weight: 700; line-height: 1.4; text-align: center; text-wrap: balance; }
+.animation-controls { display: flex; align-items: center; justify-content: center; gap: .6rem; }
+.animation-controls .round { flex: none; font-size: 1.5rem; line-height: 1; }
+.animation-controls .round:disabled { opacity: .4; cursor: default; }
+.animation-play { min-width: 12.5rem; }
+.animation-controls .muted { min-width: 3.5rem; font-variant-numeric: tabular-nums; }
+
+.lesson-animation .verdict-badge path { fill: none; stroke: var(--dark); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.lesson-animation .verdict-badge text { font-size: 30px; fill: #fff; }
+.lesson-animation .verdict-badge.right circle { fill: var(--good); }
+.lesson-animation .verdict-badge.wrong circle { fill: #ff8fa6; }
+
+.lesson-animation .floor { stroke: var(--line); stroke-width: 4; stroke-linecap: round; }
+.lesson-animation .furniture rect { fill: #a08cf5; }
+.lesson-animation .furniture path { fill: none; stroke: #7a63e0; stroke-width: 9; stroke-linecap: round; }
+.lesson-animation .case { fill: var(--dark); }
+.lesson-animation .white-key { fill: #fff; stroke: var(--dark); stroke-width: 2; }
+.lesson-animation .white-key.back { fill: #cfc6f7; }
+.lesson-animation .black-key { fill: #0e0730; }
+.lesson-animation .body path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.lesson-animation .body .trousers { stroke: #5fd0f0; }
+.lesson-animation .body .shoe { stroke: #fff; }
+.lesson-animation .body .shirt, .lesson-animation .body .sleeve { stroke: var(--sun); }
+.lesson-animation .body .sleeve-edge { stroke: #c98f00; }
+.lesson-animation .body .skin { stroke: var(--skin); }
+.lesson-animation .body .skin-fill { fill: var(--skin); }
+.lesson-animation .body .hair { fill: var(--dark); }
+.lesson-animation .body .eye { fill: var(--dark); }
+.lesson-animation .guide { fill: none; stroke: var(--good); stroke-width: 5; stroke-dasharray: 2 11; stroke-linecap: round; }
+
+.lesson-animation .hand path { fill: none; stroke: var(--skin); stroke-linecap: round; stroke-linejoin: round; }
+.lesson-animation .hand .palm { fill: var(--skin); }
+.lesson-animation .hand.far path { stroke: var(--skin-far); }
+.lesson-animation .hand.contour path, .lesson-animation .hand path.outline { stroke: #6b3f2a; }
+.lesson-animation .ball { fill: var(--sun); }
+
+.lesson-animation .top-hand { --finger: var(--right); }
+.lesson-animation .top-hand.left { --finger: var(--left); }
+.lesson-animation .active-finger { fill: none; stroke-linecap: round; }
+.lesson-animation .fade { stop-color: var(--finger); stop-opacity: 0; }
+.lesson-animation .full { stop-color: var(--finger); }
+.lesson-animation .finger-number circle { fill: #fff; }
+.lesson-animation .finger-number text { font-size: 16px; fill: var(--dark); }
+.lesson-animation .finger-number.active circle { stroke: var(--dark); stroke-width: 2; }
+.lesson-animation .finger-number.active text { font-size: 22px; }
+.lesson-animation .hand-name { font-size: 28px; fill: #fff; }
+
+.lesson-animation .counter circle { fill: #fff; }
+.lesson-animation .counter text { font-size: 28px; fill: var(--dark); }
+.lesson-animation .counter.found.right circle { fill: var(--right); }
+.lesson-animation .counter.found.left circle { fill: var(--left); }
+.lesson-animation .key-name { font-size: 36px; fill: #fff; }
+.lesson-animation .paper-card { fill: #fff; }
+.lesson-animation .staff-rule { stroke: #7b7494; stroke-width: 2; }
+.lesson-animation .clef { fill: var(--dark); }
+.lesson-animation .staff-note { color: #0f6fd0; }
+.lesson-animation .staff-note.left { color: #c65400; }
+.lesson-animation .staff-note.past { color: #8b85a3; }
+.lesson-animation .staff-note ellipse, .lesson-animation .staff-note text { fill: currentColor; }
+.lesson-animation .staff-note text { font-size: 28px; }
+.lesson-animation .staff-note > line:last-child { stroke: currentColor; stroke-width: 4; }
+
+.lesson-animation .key-group rect { fill: none; stroke: var(--sun); stroke-width: 5; }
+.lesson-animation .key-group text { font-size: 32px; fill: var(--sun); }
+.lesson-animation .key-group.off { opacity: 0; }
+
+.lesson-animation .turn-name { font-size: 32px; fill: #cfc6f7; }
+.lesson-animation .turn-name.right { fill: var(--right); }
+.lesson-animation .turn-name.left { fill: var(--left); }
+
+.lesson-animation .beat-note { color: var(--dark); fill: currentColor; }
+.lesson-animation .beat-note.active { color: #0f6fd0; }
+.lesson-animation .beat-note.rest.active { color: #6b6485; }
+.lesson-animation .beat-note line { stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
+.lesson-animation .beat-note .open, .lesson-animation .beat-note .stroke { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
+.lesson-animation .beat-note .length { fill: #5f42e6; }
+.lesson-animation .beat-note .filled { fill: var(--right); }
+.lesson-animation .beat-note.rest .filled { fill: #b9aef0; }
+.lesson-animation .count-word { font-size: 30px; fill: #cfc6f7; }
+.lesson-animation .count-word.now { fill: var(--sun); }
+
+@media (max-width: 640px) {
+  .lesson-animation figcaption { font-size: 1.1rem; min-height: 4.2em; }
+  .animation-play { min-width: 0; flex: 1; padding-inline: .6rem; white-space: nowrap; }
+}

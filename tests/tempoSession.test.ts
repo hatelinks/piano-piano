@@ -89,11 +89,11 @@ describe('«В темпе»: ритм', () => {
 });
 
 describe('«В темпе»: не та нота', () => {
-  it('«Нужна Фа, ты нажал Соль», а верная нота после этого засчитана', () => {
+  it('«Нужна Фа (F), ты нажал Соль (G)», а верная нота после этого засчитана', () => {
     const { session, press } = game(songOf('65 60'));
     const wrong = press(67, 0);
     expect(wrong).toMatchObject({ type: 'wrong', mistake: { played: 67, needed: 65, kind: 'neighbour' }, note: { note: { midi: 65 } } });
-    expect(wrong?.type === 'wrong' && explain(wrong.mistake)).toBe('Нужна Фа, ты нажал Соль');
+    expect(wrong?.type === 'wrong' && explain(wrong.mistake)).toBe('Нужна Фа (F), ты нажал Соль (G)');
     expect(timing(press(65, 0.1))).toBe('onTime');
     expect(session.states[0]).toMatchObject({ status: 'hit', mistakes: [{ played: 67 }] });
   });

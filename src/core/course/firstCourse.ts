@@ -1,27 +1,37 @@
-import type { Course } from './types';
+import { taught } from './build';
+import { threeNotes } from './lessons/threeNotes';
+import type { Course, Lesson } from './types';
 
-/** Каркас первого курса. Содержание уроков появится на этапе 4, тогда названия можно уточнить. */
+/** Урок, шаги которого ещё пишутся: что он даёт, известно уже сейчас. */
+const draft = (id: string, title: string, kind: Lesson['kind'], minutes: number, teaches: Lesson['teaches'] = { notes: [], skills: [] }): Lesson => (
+  { id, title, kind, minutes, teaches, steps: [] }
+);
+
+/**
+ * Курс ведёт к «Симфонии №40»: её мелодию руки играют по очереди, не сдвигаясь.
+ * Правая рука играет от До (C) первой октавы вверх, левая от соседней Си (B) вниз.
+ */
 export const firstCourse: Course = {
   id: 'first',
   title: 'Первый курс',
   sections: [
     { id: 'start', title: 'Знакомство', lessons: [
-      { id: 'first-posture', title: 'Посадка и руки', kind: 'intro' },
-      { id: 'first-keyboard', title: 'Клавиши и пальцы', kind: 'intro' },
+      draft('first-posture', 'Посадка и руки', 'intro', 4),
+      draft('first-keyboard', 'Клавиши и пальцы', 'intro', 5),
     ] },
     { id: 'right', title: 'Правая рука', lessons: [
-      { id: 'first-three-notes', title: 'Первые три ноты', kind: 'notes' },
-      { id: 'first-fa-sol', title: 'Фа и Соль', kind: 'notes' },
-      { id: 'first-right-practice', title: 'Правая рука: практика', kind: 'practice' },
+      threeNotes,
+      draft('first-fa-sol', 'Фа и Соль', 'notes', 6, { notes: taught('right', 'F4 G4'), skills: ['rest'] }),
+      draft('first-right-practice', 'Правая рука: восьмые', 'practice', 6, { notes: [], skills: ['eighth'] }),
+      draft('first-sharps', 'Чёрные клавиши', 'notes', 5, { notes: taught('right', 'D#4 F#4'), skills: [] }),
     ] },
     { id: 'left', title: 'Левая рука', lessons: [
-      { id: 'first-left-notes', title: 'Ноты левой руки', kind: 'notes' },
-      { id: 'first-left-practice', title: 'Левая рука: практика', kind: 'practice' },
+      draft('first-left-notes', 'Ноты левой руки', 'notes', 6, { notes: taught('left', 'B3 A3 G3'), skills: [] }),
+      draft('first-left-practice', 'Левая рука: практика', 'practice', 6),
     ] },
     { id: 'both', title: 'Две руки', lessons: [
-      { id: 'first-turns', title: 'Руки по очереди', kind: 'practice' },
-      { id: 'first-together', title: 'Руки вместе', kind: 'practice' },
-      { id: 'first-symphony-40', title: 'Симфония №40', kind: 'song' },
+      draft('first-turns', 'Руки по очереди', 'practice', 6, { notes: [], skills: ['turns'] }),
+      draft('first-symphony-40', 'Симфония №40', 'song', 7),
     ] },
   ],
 };

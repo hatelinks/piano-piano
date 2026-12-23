@@ -84,13 +84,14 @@ test('новая версия: с сетью видна сразу, без се�
   // Новая версия скачивается в фоне и ждёт.
   await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting))).toBe(true);
 
-  // Следующий запуск: версия включается, старые файлы убраны.
+  // Следующий запуск: версия включается.
   await page.goto(site.url);
   await expect.poll(() => page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration();
     const keys = await (await caches.open('piano-piano-files')).keys();
     return !registration?.waiting && keys.some((r) => r.url.endsWith('index.html?v=second'));
-  })).toBe(true);
+    // Приложение само перезагружается, когда версия включилась: вопрос, заданный в этот миг, повторяем.
+  }).catch(() => false)).toBe(true);
   await expect(page).toHaveTitle('Piano Piano 2');
 
   await site.stop();

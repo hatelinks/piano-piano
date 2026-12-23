@@ -44,6 +44,8 @@
 .note .ledger { stroke: var(--p-ink); stroke-width: 3; }
 .note .sign { font-size: 26px; font-weight: 900; }
 .note .name { font-size: 20px; }
+/* Восьмые стоят тесно: подпись вида «Соль (G)» мельче, чтобы не наезжала на соседнюю. */
+.note .name.short { font-size: 14px; }
 .note .sharp { font-size: 34px; }
 .wrong-note circle { fill: var(--p-bad); }
 .wrong-note text { fill: #fff; font-size: 20px; font-weight: 900; }
