@@ -85,7 +85,7 @@ function Start({ input, onReady, onScreen }: { input: Input; onReady(): void; on
       <ul className="tips">
         <li>Подключи клавиатуру к Mac кабелем USB-C и включи её.</li>
         <li>Выключи на ней арпеджиатор, режимы аккордов и гамм: они добавляют лишние ноты.</li>
-        <li>Включи звук на Mac: ноты сыграет сама страница.</li>
+        <li>Ноты сыграет сама страница. В «Системные настройки» → «Звук» → «Выход» выбери динамики Mac или свои наушники, а не SMK-37 Pro: клавиатура подключается по Bluetooth ещё и как наушники, и звук уйдёт в неё.</li>
       </ul>
       {input.problem && <div className="alert" role="alert"><strong>{HELP[input.problem].title}</strong><p>{HELP[input.problem].todo}</p></div>}
       <div className="actions">
@@ -116,6 +116,7 @@ function Home({ input, range, tasks, results, onTask, onReport, onRange }: {
         <div><dt>Клавиш</dt><dd>{range.high - range.low + 1}</dd></div>
       </dl>
       <label className="switch"><input type="checkbox" checked={input.sound} onChange={(e) => input.setSound(e.target.checked)} />Звук со страницы</label>
+      <p className="muted">Не слышно нот? Проверь, что звук Mac не выводится на саму клавиатуру.</p>
       <div className="chips">
         {tasks.map((t, i) => {
           const r = results.find((x) => x.task === t.id);
@@ -135,6 +136,7 @@ function ReportScreen({ input, range, results, onBack }: { input: Input; range: 
   const [copied, setCopied] = useState('');
   const text = reportText({
     device: input.midi?.active ?? input.midi?.devices[0] ?? 'экранная клавиатура', browser: navigator.userAgent, ...range,
+    reliableClock: input.midi?.reliableClock ?? true,
     latency: latencyOf(input.latencies), doubles: countDoubles(input.presses), tasks: results,
   });
   return (
