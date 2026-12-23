@@ -5,7 +5,7 @@ import { nameBoth, nameShort } from '../../core/pitch';
 import type { MidiProblem } from '../../platform/midi';
 import { Keyboard, type KeyMark } from '../Keyboard';
 import { TaskScreen } from './TaskScreen';
-import { useInput, type Input } from './useInput';
+import type { Input } from './useInput';
 
 const HELP: Record<MidiProblem, { title: string; todo: string }> = {
   unsupported: { title: 'Этот браузер не умеет MIDI', todo: 'Открой страницу в Chrome на Mac. Safari MIDI не поддерживает.' },
@@ -15,8 +15,7 @@ const HELP: Record<MidiProblem, { title: string; todo: string }> = {
 
 type Screen = { at: 'start' } | { at: 'range'; low: number | null } | { at: 'home' } | { at: 'task'; index: number } | { at: 'report' };
 
-export function CheckApp() {
-  const input = useInput();
+export function CheckApp({ input, onHome }: { input: Input; onHome(): void }) {
   const [screen, setScreen] = useState<Screen>({ at: 'start' });
   const [range, setRange] = useState({ low: 48, high: 84 });
   const [results, setResults] = useState<TaskResult[]>([]);
@@ -41,8 +40,7 @@ export function CheckApp() {
 
   return (
     <>
-      {input.lost && <div className="banner" role="alert">Клавиатура отключилась. Проверь кабель или Bluetooth. Когда она вернётся, просто продолжай играть.</div>}
-      {screen.at === 'start' && <Start input={input} onReady={() => setScreen({ at: 'range', low: null })} onScreen={() => {
+      {screen.at === 'start' && <Start input={input} onHome={onHome} onReady={() => setScreen({ at: 'range', low: null })} onScreen={() => {
         setRange({ low: 48, high: 84 });
         setScreen({ at: 'home' });
       }} />}
@@ -57,7 +55,7 @@ export function CheckApp() {
           </div>
         </main>
       )}
-      {screen.at === 'home' && <Home input={input} range={range} tasks={tasks} results={results} onTask={(index) => setScreen({ at: 'task', index })} onReport={() => setScreen({ at: 'report' })} onRange={() => setScreen({ at: 'range', low: null })} />}
+      {screen.at === 'home' && <Home input={input} onHome={onHome} range={range} tasks={tasks} results={results} onTask={(index) => setScreen({ at: 'task', index })} onReport={() => setScreen({ at: 'report' })} onRange={() => setScreen({ at: 'range', low: null })} />}
       {screen.at === 'task' && (
         <TaskScreen key={tasks[screen.index]!.id} task={tasks[screen.index]!} range={range} input={input} onBack={() => setScreen({ at: 'home' })}
           onDone={(r) => {
@@ -77,7 +75,7 @@ function Status({ input }: { input: Input }) {
   return <p className="ok">✓ {midi.active ? `Играет: ${midi.active}` : `Найдено: ${midi.devices.join(', ')}`}</p>;
 }
 
-function Start({ input, onReady, onScreen }: { input: Input; onReady(): void; onScreen(): void }) {
+function Start({ input, onHome, onReady, onScreen }: { input: Input; onHome(): void; onReady(): void; onScreen(): void }) {
   return (
     <main className="list">
       <h1>Piano Piano: проверка клавиатуры</h1>
@@ -91,14 +89,15 @@ function Start({ input, onReady, onScreen }: { input: Input; onReady(): void; on
       <div className="actions">
         <button className="primary" onClick={() => void input.connect().then((ok) => ok && onReady())}>Подключить</button>
         <button className="ghost" onClick={onScreen}>Попробовать без клавиатуры</button>
+        <button className="ghost" onClick={onHome}>На главную</button>
       </div>
       <p className="muted">Chrome спросит разрешение на MIDI. Данные остаются на этом компьютере.</p>
     </main>
   );
 }
 
-function Home({ input, range, tasks, results, onTask, onReport, onRange }: {
-  input: Input; range: { low: number; high: number }; tasks: ReturnType<typeof buildTasks>; results: TaskResult[];
+function Home({ input, onHome, range, tasks, results, onTask, onReport, onRange }: {
+  input: Input; onHome(): void; range: { low: number; high: number }; tasks: ReturnType<typeof buildTasks>; results: TaskResult[];
   onTask(i: number): void; onReport(): void; onRange(): void;
 }) {
   const last = input.presses.at(-1);
@@ -127,6 +126,7 @@ function Home({ input, range, tasks, results, onTask, onReport, onRange }: {
         {next >= 0 && <button className="primary" onClick={() => onTask(next)}>{results.length ? 'Продолжить задания' : 'Начать задания'}</button>}
         {results.length > 0 && <button onClick={onReport}>Отчёт</button>}
         {input.midi && <button className="ghost" onClick={onRange}>Указать диапазон заново</button>}
+        <button className="ghost" onClick={onHome}>На главную</button>
       </div>
     </main>
   );

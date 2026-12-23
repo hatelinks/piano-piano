@@ -14,6 +14,8 @@ export interface Input {
   presses: readonly NoteEvent[];
   sound: boolean;
   setSound(on: boolean): void;
+  /** Весь звук приложения, один на всех. Первый раз звать по нажатию кнопки. */
+  audio(): Sound;
   connect(): Promise<boolean>;
   press(midi: number): void;
   release(midi: number): void;
@@ -100,6 +102,7 @@ export function useInput(): Input {
       soundRef.current = on;
       setSoundState(on);
     },
+    audio: useCallback(() => (audio.current ??= new Sound()), []),
     connect,
     press: (m) => screen.current.press(m, 0.7, performance.now()).forEach(handle),
     release: (m) => screen.current.release(m, performance.now()).forEach(handle),
