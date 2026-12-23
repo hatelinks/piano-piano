@@ -1,16 +1,16 @@
 import type { Hands, Mode } from '../game/types';
 import { merge, part, pitch } from '../score/notation';
 import type { Hand } from '../score/types';
-import type { Finger } from './animations';
+import type { Finger, LessonAnimation } from './animations';
 import type { Exercise, ExerciseStep, ExplainStep, TaughtNote } from './types';
-import type { LessonAnimation } from './animations';
 
 /**
- * Позиция первого курса: большие пальцы обеих рук у До (C) первой октавы, руки не сдвигаются.
+ * Позиция первого курса, руки не сдвигаются: большой палец правой на До (C) первой октавы,
+ * большой палец левой на соседней Си (B). На мини-клавишах двум большим пальцам на одной клавише тесно.
  * Чёрная клавиша берётся тем же пальцем, что и белая слева от неё.
  */
 export const RIGHT: Readonly<Record<string, Finger>> = { C4: 1, D4: 2, 'D#4': 2, E4: 3, F4: 4, 'F#4': 4, G4: 5 };
-export const LEFT: Readonly<Record<string, Finger>> = { C4: 1, B3: 2, A3: 3, G3: 4 };
+export const LEFT: Readonly<Record<string, Finger>> = { B3: 1, A3: 2, G3: 3 };
 const FINGERS = { right: RIGHT, left: LEFT };
 
 /** «C4 D4» правой руки: ноты с пальцами позиции курса. */
