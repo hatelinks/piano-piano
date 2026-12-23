@@ -23,7 +23,7 @@ test('песня: вход из «Песен», выход «Назад», по�
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await fakeMidi(page);
-  await page.goto('/');
+  await page.goto('/#/songs');
   await page.getByRole('button', { name: 'Играть: Ода к радости' }).click();
   await expect(page.getByText('Сыграй Ми (E)')).toBeVisible();
   await page.goBack();
@@ -37,7 +37,7 @@ test('песня: вход из «Песен», выход «Назад», по�
 
 test('без MIDI песню можно играть на экране', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'requestMIDIAccess', { value: undefined }));
-  await page.goto('/');
+  await page.goto('/#/songs');
   await page.getByRole('button', { name: 'Играть: Ода к радости' }).click();
   await expect(page.getByRole('alert')).toContainText('Chrome на Mac');
   await page.getByRole('button', { name: 'Играть на экране' }).click();

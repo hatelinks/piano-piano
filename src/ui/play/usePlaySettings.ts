@@ -18,8 +18,10 @@ export interface SongSettings {
   makeDefault(): void;
 }
 
-/** Настройки песни: общие значения плюс то, что изменили в ней. Сохраняются сами. */
-export function usePlaySettings(songId: string): SongSettings {
+const NO_HINT: OwnSettings = {};
+
+/** Настройки песни: общие значения, поверх них советы урока (hint) и то, что изменили в ней. Сохраняются сами. */
+export function usePlaySettings(songId: string, hint: OwnSettings = NO_HINT): SongSettings {
   const [stored, setStored] = useState(loadSettings);
   // Перед записью читаем заново: в другой вкладке могли что-то поменять.
   const update = useCallback((edit: (s: StoredSettings) => StoredSettings): void => {
@@ -28,12 +30,12 @@ export function usePlaySettings(songId: string): SongSettings {
     setStored(next);
   }, []);
   return {
-    settings: resolve(stored, songId),
+    settings: resolve(stored, songId, hint),
     volumes: stored.volumes,
     own: hasOwn(stored, songId),
     change: useCallback((c) => update((s) => changeSong(s, songId, c)), [songId, update]),
     changeVolumes: useCallback((c) => update((s) => changeVolumes(s, c)), [update]),
     reset: useCallback(() => update((s) => resetSong(s, songId)), [songId, update]),
-    makeDefault: useCallback(() => update((s) => makeDefault(s, songId)), [songId, update]),
+    makeDefault: useCallback(() => update((s) => makeDefault(s, songId, hint)), [songId, hint, update]),
   };
 }
