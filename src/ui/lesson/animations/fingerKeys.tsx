@@ -1,35 +1,35 @@
 import { FINGER_NAMES, type Finger, type FingerKey } from '../../../core/course/animations';
 import { isBlack, nameBoth, nameRu } from '../../../core/pitch';
 import type { Hand } from '../../../core/score/types';
-import { keyLayout, W } from '../../Keyboard';
+import { W } from '../../Keyboard';
 import { BASS, TREBLE } from '../../play/clefs';
 import { BASS_TOP, placeNote, TREBLE_TOP } from '../../play/staffLayout';
+import { centre, Counter, Keys, KEYS_W, sameNotes } from './Keys';
 import { STAGE_W, type Scene } from './scene';
 import { ON_KEYS, TopHand, type Tips } from './TopHand';
 import { usePose, type Point } from './usePose';
 
-/** Клавиатура D: 37 клавиш, C3–C6. */
-const LOW = 48;
-const HIGH = 84;
-const { keys: KEYS, width: KEYS_W } = keyLayout(LOW, HIGH);
 const CARD_W = 250;
 const ZOOM = 1.2;
 const ORDER = ['первая', 'вторая', 'третья', 'четвёртая'];
 
-const centre = (midi: number): number => {
-  const key = KEYS.find((k) => k.midi === midi);
-  if (!key) throw new Error(`Клавиши ${midi} нет на клавиатуре ${LOW}–${HIGH}`);
-  return key.x + key.width / 2;
-};
-/** Где стоит большой палец, когда палец finger на клавише midi. */
-const handX = (hand: Hand, { midi, finger }: FingerKey): number => centre(midi) - (hand === 'right' ? 1 : -1) * (finger - 1) * W;
-/** Такие же ноты слева, вместе с самой. */
-export const sameNotes = (midi: number): number[] => KEYS.map((k) => k.midi).filter((m) => m <= midi && m % 12 === midi % 12);
+/** Где стоит большой палец, когда палец finger на белой клавише с центром x. */
+const thumbAt = (hand: Hand, x: number, finger: number): number => x - (hand === 'right' ? 1 : -1) * (finger - 1) * W;
+
+/**
+ * Место руки для каждой ноты. На чёрную клавишу палец тянется с соседней белой:
+ * из двух соседних берём ту, при которой рука не сдвигается.
+ */
+export function handPlaces(hand: Hand, notes: readonly FingerKey[]): number[] {
+  const options = notes.map(({ midi, finger }) => (isBlack(midi) ? [midi - 1, midi + 1] : [midi]).map((m) => thumbAt(hand, centre(m), finger)));
+  let place = options.find((o) => o.length === 1)?.[0];
+  return options.map((o) => (place = place !== undefined && o.includes(place) ? place : o[0]!));
+}
 
 export function fingerKeys(hand: Hand, notes: readonly FingerKey[]): Scene {
   const first = notes[0];
   if (!first) throw new Error('В анимации «пальцы на клавишах» нет нот');
-  const xs = notes.map((n) => handX(hand, n));
+  const xs = handPlaces(hand, notes);
   const still = notes.length > 1 && xs.every((x) => x === xs[0]);
   const same = sameNotes(first.midi);
   return {
@@ -59,7 +59,7 @@ interface DrawingProps {
 
 function Drawing({ hand, notes, at, count, down, rest }: DrawingProps) {
   const note = notes[at ?? 0]!;
-  const x = handX(hand, note);
+  const x = handPlaces(hand, notes)[at ?? 0]!;
   const middle = x + (hand === 'right' ? 80 : -80);
   const room = STAGE_W - CARD_W;
   // Не показываем пустоту за краями клавиатуры.
@@ -71,30 +71,25 @@ function Drawing({ hand, notes, at, count, down, rest }: DrawingProps) {
     hand: [x, overview ? 260 : down ? 0 : -5],
     card: [overview ? -CARD_W - 10 : 0, 0],
     // Чёрная клавиша дальше: палец тянется к ней.
-    reach: [0, isBlack(note.midi) && !rest ? -45 : 0],
+    reach: rest ? [0, 0] : [centre(note.midi) - x - (note.finger - 1) * 40 * (hand === 'right' ? 1 : -1), isBlack(note.midi) ? -45 : 0],
   } satisfies Record<string, Point>);
   const scale = p.scale[0];
   const toStage = (midi: number): number => p.shift[0] + centre(midi) * scale;
-  const tips = ON_KEYS.map(([tx, ty], i) => [tx, ty + (i === note.finger - 1 ? p.reach[1] + (down ? 5 : 0) : 0)]) as unknown as Tips;
+  const tips = ON_KEYS.map(([tx, ty], i) => (i === note.finger - 1
+    ? [tx + p.reach[0] * (hand === 'right' ? 1 : -1), ty + p.reach[1] + (down ? 5 : 0)]
+    : [tx, ty])) as unknown as Tips;
   const same = sameNotes(note.midi);
   const lit = (midi: number): boolean => (overview ? midi === note.midi && count === same.length : down && midi === note.midi);
   return (
     <>
       <g transform={`translate(${p.shift.join(' ')}) scale(${scale})`}>
-        <rect className="case" x={-4} y={-8} width={KEYS_W + 8} height={162} rx={6} />
-        {[...KEYS].sort((a, b) => Number(a.black) - Number(b.black)).map((k) => (
-          <g key={k.midi} data-midi={k.midi} className={['key', k.black ? 'black' : 'white', lit(k.midi) ? `now ${hand}` : ''].join(' ').trim()}>
-            <rect x={k.black ? k.x : k.x + 1} y={0} width={k.black ? k.width : k.width - 2} height={k.black ? 92 : 148} rx={4} />
-          </g>
-        ))}
+        <Keys look={(midi) => (lit(midi) ? `now ${hand}` : '')} />
         <g transform={`translate(${p.hand.join(' ')})`}>
           <TopHand side={hand} tips={tips} active={overview || rest ? null : note.finger as Finger} />
         </g>
       </g>
       {overview && same.slice(0, count).map((midi, i) => (
-        <g key={midi} className={midi === note.midi ? `counter found ${hand}` : 'counter'} transform={`translate(${toStage(midi)} 128)`}>
-          <circle r={22} /><text y={10} textAnchor="middle">{i + 1}</text>
-        </g>
+        <Counter key={midi} x={toStage(midi)} y={128} n={i + 1} look={midi === note.midi ? `found ${hand}` : ''} />
       ))}
       {!overview && !rest && <text className="key-name" x={Math.min(STAGE_W - 80, Math.max(CARD_W + 80, toStage(note.midi)))} y={46} textAnchor="middle">{nameBoth(note.midi)}</text>}
       <g transform={`translate(${p.card[0]} 0)`}><StaffCard hand={hand} notes={notes} at={at ?? 0} /></g>

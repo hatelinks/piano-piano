@@ -3,7 +3,10 @@ import type { LessonAnimation as Animation } from '../../../core/course/animatio
 import { fingerKeys } from './fingerKeys';
 import { fingerNumbers } from './fingerNumbers';
 import { handShape } from './handShape';
+import { handsTurns } from './handsTurns';
+import { keyGroups } from './keyGroups';
 import { posture } from './posture';
+import { rhythm } from './rhythm';
 import { FRAME_MS, STAGE_H, STAGE_W, stepMs, type Scene } from './scene';
 import { useReducedMotion } from './usePose';
 import './animations.css';
@@ -14,6 +17,9 @@ function sceneOf(animation: Animation): Scene {
     case 'hand-shape': return handShape;
     case 'finger-numbers': return fingerNumbers(animation.hand);
     case 'finger-keys': return fingerKeys(animation.hand, animation.notes);
+    case 'key-groups': return keyGroups;
+    case 'rhythm': return rhythm(animation.pattern);
+    case 'hands-turns': return handsTurns;
   }
 }
 
@@ -30,7 +36,8 @@ export function LessonAnimation({ animation }: { animation: Animation }) {
   useEffect(() => {
     if (!playing) return;
     const moreFrames = at.frame < step.frames - 1;
-    const wait = moreFrames ? FRAME_MS : stepMs(step) - (step.frames - 1) * FRAME_MS;
+    const frameMs = step.frameMs ?? FRAME_MS;
+    const wait = moreFrames ? frameMs : stepMs(step) - (step.frames - 1) * frameMs;
     const id = setTimeout(() => {
       if (moreFrames) setAt({ step: at.step, frame: at.frame + 1 });
       else if (at.step < last) setAt({ step: at.step + 1, frame: 0 });

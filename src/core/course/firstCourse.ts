@@ -9,7 +9,7 @@ const draft = (id: string, title: string, kind: Lesson['kind'], minutes: number,
 
 /**
  * Курс ведёт к «Симфонии №40»: её мелодию руки играют по очереди, не сдвигаясь.
- * Большие пальцы обеих рук у До (C) первой октавы, правая играет вверх от неё, левая вниз.
+ * Правая рука играет от До (C) первой октавы вверх, левая от соседней Си (B) вниз.
  */
 export const firstCourse: Course = {
   id: 'first',
@@ -26,7 +26,7 @@ export const firstCourse: Course = {
       draft('first-sharps', 'Чёрные клавиши', 'notes', 5, { notes: taught('right', 'D#4 F#4'), skills: [] }),
     ] },
     { id: 'left', title: 'Левая рука', lessons: [
-      draft('first-left-notes', 'Ноты левой руки', 'notes', 6, { notes: taught('left', 'C4 B3 A3 G3'), skills: [] }),
+      draft('first-left-notes', 'Ноты левой руки', 'notes', 6, { notes: taught('left', 'B3 A3 G3'), skills: [] }),
       draft('first-left-practice', 'Левая рука: практика', 'practice', 6),
     ] },
     { id: 'both', title: 'Две руки', lessons: [
